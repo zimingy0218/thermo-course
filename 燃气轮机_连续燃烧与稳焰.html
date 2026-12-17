@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN" data-graph-embed=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>连续喷雾、旋流回流与稳焰</title><style>
+
+:root{color-scheme:dark;--bg:#09111e;--panel:#101e30;--line:#293f56;--ink:#ecf5fb;--muted:#b2c4d5;--aqua:#67e4dd;--sky:#77baff;--gold:#f7bc72;--red:#ff9d93;font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 75% 0,#172f49,#09111e 65%);font-size:15px;line-height:1.6}.shell{max-width:1240px;margin:auto;padding:24px 24px 54px}.top{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}.crumb{display:flex;justify-content:space-between;gap:10px;align-items:center}.kicker{letter-spacing:.15em;color:var(--aqua);font-weight:700;font-size:11px}.top h1{font-size:clamp(26px,4vw,45px);letter-spacing:-.035em;margin:.08em 0 .12em;line-height:1.2}.top p{margin:.35em 0;max-width:76ch}.muted,small{color:var(--muted)}a{color:#a3d8fc;text-underline-offset:.25em}button,input,select{font:inherit;color:var(--ink)}button,select,input:not([type=range]){border:1px solid #3b5773;border-radius:8px;background:#14263b;padding:7px 12px}button{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--aqua);background:#1c3c49}button:disabled{opacity:.55;cursor:not-allowed}button.primary{background:#9debe4;color:#07262b;border-color:#9debe4;font-weight:760}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #f7bc72;outline-offset:3px}input[type=range]{width:100%;accent-color:var(--aqua);cursor:pointer}input[type=file]{max-width:100%;font-size:13px}input[type=number]{width:100%;min-width:0}h2{font-size:20px;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px}p{margin:.5em 0}.panel{border:1px solid var(--line);border-radius:15px;background:#101e30ec;padding:17px;min-width:0}.grid{display:grid;gap:14px;margin-top:14px}.split{grid-template-columns:minmax(0,1fr) minmax(260px,.42fr)}.half{grid-template-columns:repeat(2,minmax(0,1fr))}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0}.notice{padding:10px 12px;border-left:3px solid var(--gold);background:#2f2923;color:#ffe2bd;border-radius:4px}.ok{color:var(--aqua)}.bad{color:var(--red)}.badge{border:1px solid #456a82;color:#c7e7f8;background:#14293e;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px;margin:10px 0}.metrics>div{padding:9px 10px;border-radius:9px;background:#0b1828;border:1px solid var(--line);min-width:0}.metrics b{display:block;font-size:21px;overflow-wrap:anywhere}.metrics small{font-size:12px}.tableBox{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:#b6d9f2}td{overflow-wrap:anywhere}.chart{display:block;width:100%;height:auto;background:#0a1727;border-radius:10px}.chart text{fill:var(--muted);font-family:inherit;font-size:11px}.chart .axis{stroke:#5e768f}.chart .gridline{stroke:#293f56}.chart .line{fill:none;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}.chart .labels{font-size:11px;font-weight:700}.key{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.key i{display:inline-block;width:10px;height:6px;border-radius:4px;margin-right:5px}label{display:block}.inputgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:9px}label span.row{display:flex;justify-content:space-between;gap:5px}output{color:var(--aqua);font-variant-numeric:tabular-nums}.scroll-panel{max-height:410px;overflow:auto}details{margin-top:10px}summary{cursor:pointer;color:#c5ddec}code{overflow-wrap:anywhere;color:#9debe4}.about{margin-top:15px;color:var(--muted);font-size:13px}.about a{margin-right:10px}html[data-graph-embed]:not([data-graph-embed=""]) .shell{padding:12px}html[data-graph-embed]:not([data-graph-embed=""]) .top{margin-bottom:8px}html[data-graph-embed]:not([data-graph-embed=""]) .standalone-nav{display:none}[hidden]{display:none!important}@media(max-width:805px){.split,.half{grid-template-columns:minmax(0,1fr)}.shell{padding:14px 12px 38px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important}}
+</style>
+<style id="course-edition-style">/* 课程页面共用的字体、颜色、导航和阅读层级。图中的颜色与线型由各物理模型定义。 */
+:root {
+  --course-font: "Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  --course-ink: #132e40;
+  --course-muted: #465f70;
+  --course-navy: #0c2839;
+  --course-teal: #076963;
+  --course-line: #c8d9df;
+  --course-paper: #f1f5f6;
+  --course-width: 1460px;
+  --course-pad: clamp(16px,3vw,44px);
+}
+.course-page { margin:0; padding:0; max-width:none; font:400 1rem/1.6 var(--course-font); -webkit-text-size-adjust:100%; font-variant-numeric:tabular-nums; }
+.course-page *, .course-page *::before, .course-page *::after { box-sizing:border-box; }
+.course-page [hidden] { display:none !important; }
+.course-page a { text-underline-offset:.18em; text-decoration-thickness:.085em; }
+.course-page :where(button, input, select, summary) { font-family:inherit; }
+.course-page :where(button:not(:disabled),select,summary) { cursor:pointer; }
+.course-page :where(a,button,input,select,summary,[tabindex]):focus-visible {
+  outline:3px solid #128a9a; outline-offset:3px; box-shadow:0 0 0 2px #fff;
+}
+.course-page :where(h1,h2,h3,h4,p,figcaption) { overflow-wrap:break-word; }
+.course-page :where(h1,h2,h3,h4) { text-wrap:pretty; }
+.course-page :where(input[type=range]) { accent-color:#0d837c; }
+.course-page .course-nav { background:var(--course-navy); color:#eff7f8; border-bottom:1px solid #325362; position:relative; z-index:2; }
+.course-nav-inner { width:min(100%,var(--course-width)); margin:auto; padding:0 var(--course-pad); min-height:53px; display:flex; align-items:stretch; gap:18px; justify-content:space-between; }
+.course-nav .course-brand, .course-nav .course-links a { display:inline-flex; align-items:center; color:#e3eef2; text-decoration:none; line-height:1.35; white-space:nowrap; }
+.course-nav .course-brand { gap:12px; font-size:1.03rem; font-weight:720; letter-spacing:.05em; }
+.course-mark { width:26px; height:23px; display:inline-flex; gap:3px; align-items:center; border-bottom:2px solid #78d4c8; }
+.course-mark i { width:4px; height:10px; background:#78d4c8; border-radius:1px; }
+.course-mark i:nth-child(2) { height:16px; } .course-mark i:nth-child(3) { height:12px; } .course-mark i:last-child { height:7px; }
+.course-nav .course-links { display:flex; align-items:stretch; gap:clamp(12px,2.1vw,30px); }
+.course-nav .course-links a { position:relative; padding:10px 1px; font-size:.88rem; }
+.course-nav .course-links a:hover, .course-nav .course-links a[aria-current] { color:#9ce2d8; }
+.course-nav .course-links a[aria-current]::after { content:""; position:absolute; inset:auto 1px 0; height:3px; background:#8cdace; }
+.course-nav .course-links .course-back { border-left:1px solid #48616e; align-self:center; padding:2px 0 2px 15px; }
+.course-skip { position:absolute; z-index:10; top:4px; left:8px; transform:translateY(-180%); padding:8px 14px; background:white; border-radius:4px; color:#073f57; }
+.course-skip:focus { transform:none; }
+.course-page main:focus { outline:0; }
+.course-page :where(h1,.hero h1,.intro h1,.top h1,.cover h1) { line-height:1.22; }
+.course-page.course-lesson, .course-page.course-index, .course-page.course-detail { background:var(--course-paper); }
+.course-page .course-context { margin:0 0 7px; display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; color:#326b70; font-size:.84rem; line-height:1.45; font-weight:680; letter-spacing:.03em; }
+.course-context span+span { border-left:1px solid #acc6c9; padding-left:14px; }
+.course-page .course-task { background:#f6fbfa; color:#183d43; border:1px solid #bad6d1; border-left:4px solid #238878; border-radius:8px; padding:11px 16px; display:flex; align-items:start; flex-wrap:wrap; gap:6px 20px; margin:0 0 15px; font-size:.94rem; line-height:1.65; }
+.course-task > p { flex:1 1 480px; margin:0; }
+.course-task b { color:#0b645a; font-size:.86rem; margin-right:.8em; }
+.course-task > details { flex:0 1 auto; margin:0; background:transparent; border:none; padding:0; }
+.course-task > details[open] { flex-basis:100%; }
+.course-task summary { color:#0b665d; font-weight:650; padding:0 3px; }
+.course-task details p { color:#234953; margin:.4em 0 .1em; padding-left:1em; border-left:2px solid #9cbeb9; }
+.course-lesson > .masthead, .course-lesson > .mast, .course-paper > header.top, .course-assembly .page > .course,
+.course-flame .cover .return, .course-detail .toolbar > a[href="index.html"] { display:none; }
+.course-page.course-lesson :is(main.wrap,main.shell,main.page), .course-flame .cover>.wrap {
+  width:min(100%,var(--course-width)); margin:0 auto; padding-left:var(--course-pad); padding-right:var(--course-pad);
+}
+.course-page.course-lesson :is(main.wrap,main.shell,main.page) { padding-top:0; padding-bottom:30px; }
+.course-page.course-lesson :is(.intro,.shell>.top,.cover>.wrap) { background:transparent; color:var(--course-ink); border:none; padding-top:21px; padding-bottom:13px; margin:0; min-height:0; }
+.course-page.course-lesson .cover { background:transparent; border:0; }
+.course-page.course-lesson :is(.intro h1,.shell>.top h1,.cover h1) {
+  color:var(--course-ink); font-size:clamp(1.65rem,2.8vw,2.45rem); font-weight:740; line-height:1.23; letter-spacing:.015em; margin:3px 0 5px;
+}
+.course-page.course-lesson :is(.intro p,.shell>.top p,.cover .wrap>div>p:last-child) { color:var(--course-muted); font-size:1rem; line-height:1.65; max-width:85ch; }
+.course-page.course-lesson .shell>.top { margin:0; }
+.course-page.course-lesson .intro .tag, .course-page.course-lesson .intro .ideal { background:#e3efed; border:1px solid #bfd4d0; color:#1a5e57; }
+.course-page.course-shell,.course-page.course-assembly,.course-page.course-flame { color-scheme:light; }
+.course-shell .shell>.grid, .course-shell .shell>.panel, .course-assembly .layout, .course-assembly .rack,
+.course-flame main.wrap>:is(.lesson,.controls,.layout,.measurements,.conclusion) { color-scheme:dark; }
+.course-flame .preset-line, .course-flame .buttons { color:var(--ink); }
+.course-shell .shell>.about { color:#38576a; }
+.course-shell .shell>.about a { color:#075e75; }
+.course-lesson :where(.playbar,.panel,.box,.viewport,.rack,.lesson,.controls) { border-radius:10px; }
+.course-lesson :where(.panel h2,.box h2,.head h2,.box-head h2) { font-size:1.14rem; line-height:1.4; }
+.course-lesson :where(.cue p,.phase-info p,.about,.readouts,.controls label,.panel-head p,.box-head p,.metrics small,.stats small) { font-size:.875rem; }
+.course-lesson :where(.actions button,.playbar button,.toolbar button,.controls button,.segments button,.tabs button) { min-height:34px; font-size:.875rem; }
+.course-lesson :where(.panel,.box,.stage,.panes,.controls,.about,.layout,.actions,.top,.chart,.grid>*) { min-width:0; }
+.course-lesson :where(.tableBox,.formula-expression) { overflow-x:auto; }
+.course-lesson :where(.tableBox table) { font-size:.9rem; }
+.course-lesson .tableBox :where(th,td) { padding:.5em .65em; }
+/* 保留可旋转的深色图场。课程入口与全站共用同一字级。 */
+.course-atlas { background:#091925; }
+.course-atlas>.hero { background:linear-gradient(110deg,#0c2839,#103747); border-bottom-color:#305163; padding:20px 0 16px; }
+.course-atlas .wrap { width:min(100%,var(--course-width)); padding-left:var(--course-pad); padding-right:var(--course-pad); }
+.course-atlas .hero h1 { font:740 clamp(1.8rem,3vw,2.65rem)/1.24 var(--course-font); color:#f2f8f8; -webkit-text-fill-color:currentColor; background:none; letter-spacing:.02em; }
+.course-atlas .hero .kicker,.course-detail .hero .course { color:#8fd8ca; font-size:.85rem; letter-spacing:.08em; font-weight:680; }
+.course-atlas .hero .intro { font-size:1rem; line-height:1.6; color:#c9dce4; }
+.course-atlas .counters span { font-size:.85rem; }
+.course-atlas .learning-entry { gap:12px; margin:14px 0; }
+.course-atlas .learning-entry article { padding:12px 14px; background:#143241; border-color:#345666; border-radius:8px; }
+.course-atlas .learning-entry b { color:#f0f7f8; font-size:1rem; }
+.course-atlas .learning-entry p,.course-atlas .learning-entry a,.course-atlas .filters label,.course-atlas .map-controls button { font-size:.87rem; }
+.course-atlas .learning-entry p { color:#c3d5de; }
+.course-atlas .learning-entry a { color:#9de0d5; }
+.course-atlas .filters { gap:8px; grid-template-columns:minmax(150px,1.35fr) repeat(5,minmax(100px,1fr)) auto; }
+.course-atlas .filters :is(select,input),.course-atlas .filters button { min-height:36px; font-size:.87rem; }
+.course-atlas .hint,.course-atlas .panel :where(p,li),.course-atlas .foot { font-size:.87rem; }
+.course-detail .hero { background:linear-gradient(110deg,#0c2839,#103747); padding:18px var(--course-pad) 16px; }
+.course-detail .hero h1 { font-size:clamp(1.8rem,3vw,2.4rem); letter-spacing:.015em; }
+.course-detail .hero p:not(.course) { font-size:1rem; }
+.course-detail .facts li,.course-detail .toolbar :is(a,button,input),.course-detail .fusion-path button { font-size:.875rem; }
+.course-detail .toolbar :is(a,button,input) { min-height:34px; }
+.course-detail .surface { border-color:#cfdee3; border-radius:10px; }
+.course-detail .knowledge-body { color:var(--course-ink); font-size:1rem; line-height:1.75; }
+.course-detail .knowledge-body :where(p,li),.course-detail .lecture-explain p,.course-detail .lecture-guide { font-size:1rem; line-height:1.75; }
+.course-detail .knowledge-body :is(h3,.lecture-explain h3,.lecture-visual h3) { font-size:1.08rem; color:#173c4e; line-height:1.4; }
+.course-detail .knowledge-body :is(h4,.formula h4) { font-size:.98rem; line-height:1.45; }
+.course-detail .lecture-visual .figure-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
+.course-detail .lecture-visual :is(figcaption,.source-line), .course-detail .knowledge-body .lecture-sources li { font-size:.86rem; line-height:1.55; }
+.course-detail .lecture-visual figure { border:1px solid var(--course-line); padding:10px; background:#fff; }
+.course-detail .lecture-explain,.course-detail .fusion-path { border-color:var(--course-line); background:#f3f8fa; }
+.course-detail .knowledge-formulas .formula { background:#f8fafb; border-color:var(--course-line); }
+.course-detail .lecture-guide { background:#eaf5f2; border-left-color:#208579; }
+.course-detail .lecture-guide b { display:block; color:var(--course-teal); font-size:.85rem; }
+.course-detail .point-check { margin:12px 0 16px; padding:12px 15px; border:1px solid #cadbd5; background:#f7fbf9; border-radius:8px; }
+.course-detail .point-check h3,.course-detail .point-check p { margin:0 0 .3em; }
+.course-detail .point-check summary { color:#09675c; font-size:.93rem; font-weight:670; }
+.course-detail .point-check details p { margin:.4em 0 0; }
+.course-detail .knowledge-figure,.course-detail .formula,.course-detail .lecture-explain { border-radius:8px; }
+.course-detail .figure-dialog .figure-viewport img { height:auto; }
+html[data-graph-embed]:not([data-graph-embed=""]) :is(.course-nav,.course-skip,.course-task,.course-context) { display:none; }
+html[data-graph-embed]:not([data-graph-embed=""]) .course-page.course-lesson :is(main.shell,main.wrap) { width:100%; padding:8px; }
+html[data-graph-embed]:not([data-graph-embed=""]) .course-page.course-lesson :is(.intro,.shell>.top) { padding:4px 0 8px; }
+/* 讲义索引与知识点阅读面板使用同一种纸面与行距。 */
+.course-index { color:var(--course-ink); color-scheme:light; }
+.catalog-hero { background:#edf4f4; border-bottom:1px solid var(--course-line); }
+.catalog-hero>div,.catalog-layout { max-width:var(--course-width); margin:auto; padding-inline:var(--course-pad); }
+.catalog-hero>div { padding-block:22px 18px; }
+.catalog-hero h1 { font-size:clamp(1.8rem,3vw,2.45rem); line-height:1.25; margin:0 0 4px; color:var(--course-ink); }
+.catalog-hero p { margin:0; color:var(--course-muted); }
+.catalog-layout { display:grid; grid-template-columns:200px minmax(0,1fr); align-items:start; gap:clamp(17px,2.6vw,38px); padding-block:18px 45px; }
+.catalog-topics { position:sticky; top:14px; background:#fff; border:1px solid var(--course-line); border-radius:9px; padding:10px 12px; }
+.catalog-topics h2 { font-size:1rem; margin:0 0 6px; }
+.catalog-topics a { color:#28495b; padding:5px 3px; display:flex; justify-content:space-between; gap:7px; font-size:.9rem; border-top:1px solid #e5edef; text-decoration:none; }
+.catalog-topics a:hover,.catalog-topics a:focus-visible { color:var(--course-teal); text-decoration:underline; }
+.catalog-topics small { color:#536e78; font-size:.79rem; }
+.catalog-content { min-width:0; }
+.catalog-tools { display:flex; align-items:end; flex-wrap:wrap; gap:8px 12px; }
+.catalog-tools label { flex:1 1 260px; font-size:.87rem; color:var(--course-muted); font-weight:650; }
+.catalog-tools input { display:block; width:100%; margin-top:3px; height:41px; padding:7px 12px; color:var(--course-ink); border:1px solid #9db5be; border-radius:6px; background:#fff; font:inherit; font-size:1rem; }
+.catalog-tools button { min-height:41px; padding:6px 14px; border:1px solid #a3bac1; border-radius:6px; background:#fff; color:#195666; font-size:.93rem; }
+.catalog-tools button:disabled { opacity:.55; cursor:default; }
+.catalog-count { margin:5px 0 16px; color:var(--course-muted); font-size:.88rem; }
+.catalog-group { margin-bottom:22px; scroll-margin-block:16px; }
+.catalog-group h2 { margin:0; padding-bottom:6px; border-bottom:2px solid #aec9cb; color:var(--course-ink); font-size:1.17rem; }
+.catalog-group h2 small { color:#54707a; font-size:.78rem; font-weight:500; margin-left:.65em; }
+.catalog-group ul { margin:0; padding:0; list-style:none; display:grid; gap:0 18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr)); }
+.catalog-group li { border-bottom:1px solid #cedde2; min-width:0; padding:9px 0; }
+.catalog-group li a { display:block; color:#10586b; text-decoration:none; overflow-wrap:anywhere; }
+.catalog-group li a:hover b { text-decoration:underline; }
+.catalog-group b { font-size:1rem; color:#173a4d; }
+.catalog-group li span,.catalog-group li small { display:block; color:#486471; font-size:.82rem; line-height:1.55; }
+.catalog-group li small { color:#526a74; margin-top:2px; }
+@media(max-width:1100px) { .course-atlas .filters { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:800px) {
+  .catalog-layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .catalog-topics { position:static; }
+  .catalog-topics div { display:flex; flex-wrap:wrap; gap:2px 14px; }
+  .catalog-topics a { border-top:0; font-size:.86rem; }
+  .course-page .course-context { margin-bottom:4px; }
+}
+@media(max-width:620px) {
+  .course-nav-inner { flex-wrap:wrap; gap:0 12px; padding-top:7px; }
+  .course-brand { min-height:33px; }
+  .course-nav .course-links { flex:1 1 100%; justify-content:flex-start; gap:20px; flex-wrap:wrap; }
+  .course-nav .course-links a { padding:7px 0; min-height:33px; }
+  .course-nav .course-links .course-back { padding-left:10px; margin-left:auto; }
+  .course-atlas .learning-entry { grid-template-columns:1fr; gap:7px; }
+  .course-atlas .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .course-page .course-task { display:block; padding:9px 12px; }
+  .course-task>details { margin-top:3px; }
+  .course-detail .lecture-explain,.course-detail .lecture-visual figure { padding:8px; }
+  .course-detail .lecture-visual .figure-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .course-page *, .course-page *::before, .course-page *::after { scroll-behavior:auto !important; transition-duration:0s !important; }
+}
+@media print {
+  .course-page :is(.course-nav,.course-skip,.catalog-topics,.catalog-tools,.catalog-count) { display:none; }
+  .course-index,.course-detail,.course-page .catalog-hero { color:black; background:#fff; }
+  .catalog-layout { display:block; }
+  .catalog-group li,.course-page figure,.course-page .formula,.course-page .course-task { break-inside:avoid; }
+}
+
+.course-detail .figure-reading { display:block; margin-top:3px; color:var(--course-muted); font-weight:400; }
+
+/* 仅在学生主动提问时加载问答页，关闭后保留本页对话。 */
+.course-page .course-links #course-qa-entry { color:#a0ebdb; font-weight:700; }
+.course-page #course-qa-dialog {
+  color-scheme:light; position:fixed; inset:0; margin:auto max(12px,3vw) auto auto;
+  padding:0; width:min(695px,calc(100vw - 28px)); max-width:none; height:min(760px,87vh);
+  height:min(760px,87dvh); max-height:none; overflow:hidden; color:#173b49;
+  background:#f2f7f6; border:1px solid #9bb8b9; border-radius:13px; box-shadow:0 18px 70px #082a3c40;
+}
+.course-page #course-qa-dialog:not([open]) { display:none; }
+.course-page #course-qa-dialog::backdrop { background:#071d3180; }
+#course-qa-dialog iframe { display:block; width:100%; height:100%; border:0; background:#f2f7f6; }
+.course-page .qa-dialog-close { position:absolute; z-index:1; top:12px; right:12px; font:600 .89rem/1.5 var(--course-font); padding:5px 12px; color:#235454; background:white; border:1px solid #a7c3bf; border-radius:6px; cursor:pointer; }
+@media(max-width:620px) {
+  .course-nav .course-links { column-gap:clamp(8px,3vw,17px); }
+  .course-page #course-qa-dialog { width:calc(100vw - 12px); height:94vh; height:94dvh; margin:auto; border-radius:9px; }
+  .course-page .qa-dialog-close { top:8px; right:8px; }
+}
+
+/* 问答内按原编号打开同一讲义，保留公式、图解与实验入口。 */
+.qa-lecture-view .course-detail > :not(main):not(dialog) { display:none !important; }
+.qa-lecture-view #course-main { display:block; width:100%; max-width:none; margin:0; padding:0; }
+.qa-lecture-view #chapters,.qa-lecture-view #workspace,.qa-lecture-view #detail { display:none; }
+.qa-lecture-view #course-main .center { display:block; width:100%; }
+.qa-lecture-view #reading-panel { padding:clamp(9px,3vw,20px); margin:0; border:0; border-radius:0; box-shadow:none; }
+</style></head><body class="course-page course-lesson course-shell"><a class="course-skip" href="#course-main">跳到主要内容</a><nav class="course-nav" aria-label="课程导航"><div class="course-nav-inner"><a class="course-brand" href="index.html"><span class="course-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>动力机械热动力学</a><div class="course-links"><a href="index.html">三维图谱</a><a href="图文讲义索引.html" aria-current="location">图文讲义</a><a href="图文讲义索引.html#theme-P">工程实践</a><a href="图谱问答.html" id="course-qa-entry" aria-haspopup="dialog">图谱问答</a><a class="course-back" id="course-back" href="动力机械热动力学_交互知识图谱.html#11.5.3">返回知识点</a></div></div></nav><main id="course-main" tabindex="-1" class="shell"><header class="top"><div class="course-context"><span>主题 4　/　燃料、喷雾与燃烧</span><span>燃烧过程模拟</span></div><div hidden><a class="standalone-nav" href="动力机械热动力学_交互知识图谱.html#11.5.3">返回 11.5.3 ↗</a></div><h1>连续喷雾、旋流回流与稳焰</h1><p class="muted">观察液滴破碎、蒸发与连续补给。再追踪高温产物怎样沿回流区返回根部，帮助火焰留在燃烧室里。</p></header><section class="course-task" aria-label="本页学习任务"><p><b>观察任务</b>切换稳焰和减油加快来流两种工况，沿回流区追踪高温产物返回的位置。</p><details><summary>核对要点</summary><p>回流产物向火焰根部输送热量和活性组分。来流加快会缩短停留时间，能否稳焰还取决于混合与反应时间。</p></details></section>
+<div class="grid split"><section class="panel"><h2>燃烧室纵剖面 <span class="badge">机理示意 / 非 CFD</span></h2><div class="actions" aria-label="视图切换"><button id="fl-spray" type="button">看喷雾与蒸发</button><button id="fl-balance" type="button">看回流与稳焰</button><button id="fl-mixing" type="button">看下游掺混</button><button id="fl-play" type="button" class="primary" aria-pressed="false">播放动画</button></div>
+<div id="fl-stage"></div><div id="fl-key" class="key"></div><p id="fl-explain" class="muted"></p><p id="fl-status" aria-live="polite"></p></section>
+<aside class="panel"><h2>改变稳定条件</h2><div id="fl-controls"></div><div class="actions"><button id="fl-stable" type="button">稳焰示例</button><button id="fl-lean" type="button">减油且加快来流</button><button id="fl-reset" type="button">复位</button></div><p>滑块用课堂相对刻度。粒子、火焰形态及状态变化只演示因果方向，不根据这些刻度给出实际装置贫油熄火限值。</p><div class="about"><a href="柴油油束破碎雾化与蒸发_参数实验.html#4.2.6">对照 · 柴油油束雾化 ↗</a><a href="燃烧极限互动模拟_分子碰撞版.html">对照 · 气相可燃极限 ↗</a><a href="https://ntrs.nasa.gov/citations/20190031842">参考 · NASA 燃烧稳定实验 ↗</a></div></aside></div>
+<div class="grid half"><section class="panel"><h2>不是「只要可燃就能稳焰」</h2><p>均匀气相可燃极限描述规定条件下火焰能否传播。本页的贫油吹熄是连续流装置现象，还受配风、局部温度、停留时间、喷雾蒸发与流动拉伸等影响。全局过量空气不代表火焰根部同样贫油。</p></section>
+<section class="panel"><h2>课堂挑战 · 哪个环节先变弱？</h2><p>保持旋流设定，先减少供油，再提高来流。比较两次调节，一个削弱化学放热，另一个缩短可用停留时间。下游掺混空气的任务则是调节出口温度分布，不是由这组参数直接获得排放数据。</p><a href="动力机械热动力学_交互知识图谱.html#11.5.6">回看排放生成与控制 ↗</a></section></div></main><script>
+
+'use strict';
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg', colors=['#69e5d6','#f7bc72','#8fbaff','#f49bad','#bfacfe'];
+const el=(tag,text,cl)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cl)x.className=cl;return x;};
+const se=(tag,attrs={},txt)=>{const x=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,v));if(txt!==undefined)x.textContent=txt;return x;};
+const fmt=(v,n=2)=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('zh-CN',{maximumFractionDigits:n,minimumFractionDigits:0}):'—';
+const limit=(x,a,b)=>Math.max(a,Math.min(b,x));
+function number(v,label,min,max){
+  if(typeof v!=='number'&&!((typeof v==='string')&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim())))throw Error(label+' 缺少数值或格式有误');
+  const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error(label+' 超出范围 '+min+'–'+max);return n;
+}
+function table(where,columns,rows){const t=el('table'),h=el('thead'),hr=el('tr'),b=el('tbody');columns.forEach(v=>{const th=el('th',v);th.scope='col';hr.append(th);});h.append(hr);for(const item of rows){const tr=el('tr');item.forEach(v=>tr.append(el('td',String(v))));b.append(tr);}t.append(h,b);where.replaceChildren(t);}
+function metrics(where,items){where.replaceChildren(...items.map(([label,value,cl])=>{const p=el('div');p.append(el('small',label),el('b',value,cl));return p;}));}
+function key(where,series){where.replaceChildren(...series.map((s,i)=>{const p=el('span'),b=el('i');b.style.background=s.color||colors[i];p.append(b,document.createTextNode(s.name));return p;}));}
+const extent=a=>[Math.min(...a),Math.max(...a)];
+function chart(where,series,opt={}){
+ const points=series.flatMap(s=>s.pt).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));where.replaceChildren();
+ if(!points.length){where.append(el('p','无可绘制的数据。','muted'));return;}
+ let [a,b]=opt.xRange||extent(points.map(p=>p[0])),[c,d]=opt.yRange||extent(points.map(p=>p[1]));if(a===b){a-=1;b+=1;}if(c===d){c-=1;d+=1;}
+ const W=620,H=273,L=61,R=603,T=22,B=225,X=x=>L+(x-a)/(b-a)*(R-L),Y=y=>B-(y-c)/(d-c)*(B-T);
+ const svg=se('svg',{viewBox:'0 0 620 273',class:'chart',role:'img','aria-label':opt.title||opt.x+' / '+opt.y});
+ svg.append(se('title',{},opt.title||opt.x+' / '+opt.y));
+ for(let i=0;i<=5;i++){const x=a+(b-a)*i/5,y=c+(d-c)*i/5;svg.append(se('line',{x1:L,y1:Y(y),x2:R,y2:Y(y),class:'gridline'}),se('line',{x1:X(x),y1:T,x2:X(x),y2:B,class:'gridline'}),se('text',{x:X(x),y:B+16,'text-anchor':'middle'},fmt(x,2)),se('text',{x:L-7,y:Y(y)+4,'text-anchor':'end'},fmt(y,2)));}
+ if(opt.band&&opt.band[0]<opt.band[1]){const p=limit(X(opt.band[0]),L,R),q=limit(X(opt.band[1]),L,R);svg.append(se('rect',{x:p,y:T,width:Math.max(0,q-p),height:B-T,fill:'#74e3d012'}));}
+ svg.append(se('path',{d:'M'+L+' '+T+'V'+B+'H'+R,fill:'none',class:'axis'}),se('text',{x:(L+R)/2,y:261,'text-anchor':'middle'},opt.x||''),se('text',{x:12,y:13},opt.y||''));
+ series.forEach((s,i)=>{
+  const clr=s.color||colors[i],p=s.pt.filter(v=>Number.isFinite(v[0])&&Number.isFinite(v[1]));
+  if(!p.length)return;
+  svg.append(se('path',{d:p.map((v,j)=>(j?'L':'M')+X(v[0]).toFixed(2)+' '+Y(v[1]).toFixed(2)).join(' '),class:'line',stroke:clr,'stroke-dasharray':s.dash||'none'}));
+  p.forEach(v=>{if(s.mark||v[2]){const dot=se('circle',{cx:X(v[0]),cy:Y(v[1]),r:s.mark||3,fill:clr});dot.append(se('title',{},(v[2]||s.name)+' · '+fmt(v[0])+' / '+fmt(v[1])));svg.append(dot);if(v[2])svg.append(se('text',{x:X(v[0])+6,y:Y(v[1])-6,class:'labels'},v[2]));}});
+ });
+ where.append(svg);
+}
+function interpolate(points,x,xkey,ykey){if(!points.length||x<points[0][xkey]-1e-9||x>points.at(-1)[xkey]+1e-9)return null; if(x<=points[0][xkey])return points[0][ykey];for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(x<=b[xkey])return a[ykey]+(b[ykey]-a[ykey])*(x-a[xkey])/(b[xkey]-a[xkey]);}return points.at(-1)[ykey];}
+function csv(raw){
+ const text=raw.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n'), rows=[];let row=[],val='',quote=false,closed=false;
+ for(let i=0;i<=text.length;i++){
+  const c=text[i]??'\n';
+  if(quote){if(c==='"'&&text[i+1]==='"'){val+='"';i++;}else if(c==='"'){quote=false;closed=true;}else val+=c;continue;}
+  if(c===','||c==='\n'){row.push(val.trim());val='';closed=false;if(c==='\n'){if(row.some(Boolean))rows.push(row);row=[];}continue;}
+  if(closed)throw Error('CSV 含有不合法的引号结束符');
+  if(c==='"'){if(val!=='')throw Error('CSV 引号位置不正确');quote=true;}else val+=c;
+ }
+ if(quote||rows.length<2)throw Error('CSV 需含表头及至少一行数据');
+ const h=rows.shift();if(new Set(h).size!==h.length)throw Error('CSV 表头重复');if(rows.some(v=>v.length!==h.length))throw Error('CSV 含有列数不同的行');
+ return rows.map(v=>Object.fromEntries(h.map((k,j)=>[k,v[j]])));
+}
+function download(name,body,mime='application/json'){const url=URL.createObjectURL(new Blob([body],{type:mime})),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+function csvText(rows){return '\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');}
+async function readFile(input){const file=input.files[0];if(!file)return null;if(file.size>8*1024**2)throw Error('文件大于 8 MB，请先整理到案例所需列。');return file.text();}
+function initEmbed(){if(!document.documentElement.dataset.graphEmbed||parent===window)return;let h=0;const send=()=>{const v=Math.ceil(document.querySelector('.shell').getBoundingClientRect().height);if(v!==h){h=v;parent.postMessage({type:'course:lesson-size',height:v},'*');}};new ResizeObserver(send).observe(document.querySelector('.shell'));send();}
+function receipt(where,msg,kind){where.textContent=msg;where.className=kind||'muted';}
+
+
+function sliderList(where,list,update){
+ const result={};
+ for(const [id,name,min,max,step,value,unit] of list){
+  const label=el('label'),row=el('span',undefined,'row'),out=el('output'),input=el('input');
+  row.append(el('span',name),out);input.type='range';input.id=id;Object.assign(input,{min,max,step,value});
+  out.setAttribute('for',id);label.append(row,input);where.append(label);
+  result[id]={input,out,unit};input.oninput=update;
+ }
+ return result;
+}
+function labValues(controls){
+ const vals={};
+ for(const [id,{input,out,unit}] of Object.entries(controls)){const v=Number(input.value);out.textContent=fmt(v)+(unit?' '+unit:'');vals[id]=v;}
+ return vals;
+}
+function scene(label,w,h){
+ return se('svg',{viewBox:'0 0 '+w+' '+h,role:'img',class:'chart','aria-label':label});
+}
+function labLine(s,x1,y1,x2,y2,color='#7e9cb4',width=1,dash='none'){
+ const o=se('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width,'stroke-dasharray':dash,'stroke-linecap':'round'});s.append(o);return o;
+}
+function labText(s,x,y,t,fill='#c0d4e6',size=12,where='start'){
+ const o=se('text',{x,y,'text-anchor':where,style:'fill:'+fill+';font-size:'+size+'px'},t);s.append(o);return o;
+}
+function labArrow(s,x1,y1,x2,y2,color,width=2){
+ const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy);
+ if(l<.5){s.append(se('circle',{cx:x2,cy:y2,r:2.3,fill:color}));return;}
+ const ux=dx/l,uy=dy/l,h=Math.min(l*.43,8),b=h*.58;
+ labLine(s,x1,y1,x2,y2,color,width);
+ s.append(se('path',{d:'M '+x2+' '+y2+' L '+(x2-h*ux-b*uy)+' '+(y2-h*uy+b*ux)+' L '+(x2-h*ux+b*uy)+' '+(y2-h*uy-b*ux)+' Z',fill:color}));
+}
+function motionController(btn,paint){
+ let run=false,t=0,last=0,pending=false;
+ function loop(now){pending=false;if(!run)return;
+  if(!last||now-last>26){t+=last?Math.min(.065,(now-last)/1000):0;last=now;paint(t);}
+  if(run){pending=true;requestAnimationFrame(loop);}
+ }
+ function set(v){run=v;last=0;btn.textContent=v?'暂停动画':'播放动画';btn.setAttribute('aria-pressed',String(v));if(v&&!pending){pending=true;requestAnimationFrame(loop);}}
+ btn.onclick=()=>set(!run);
+ window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='course:lesson-pause')set(false);});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)set(false);});
+ return {reset(){set(false);t=0;},time:()=>t,pause:()=>set(false)};
+}
+
+
+const flameInk={air:'#6ebbf7',drop:'#f2ce92',heat:'#ff8b4d',return:'#75e6ce',dilution:'#acbcff'};
+const fc=sliderList($('fl-controls'),[
+ ['relativeFuel','相对供油 / 参考量',38,110,1,94,'%'],
+ ['relativeAir','相对来流速度',65,160,1,100,'%'],
+ ['swirlIndex','概念旋流强度',0,100,1,65,'格']
+],updateFlame);
+let flameView='balance';
+let fState;
+const flAnim=motionController($('fl-play'),renderFlame);
+function flameModel(fuel,air,swirl){
+ // Unitless storytelling parameter only. Not an engineering correlation or threshold.
+ const residence=(.42+.58*swirl/100)/(air/100);
+ const localLean=(fuel/100)/(air/100);
+ const response=residence*Math.min(1.05,localLean);
+ return{state:response>=.49?'holding':response>=.30?'weak':'out',residence,localLean,swirl:swirl/100,air:air/100,fuel:fuel/100};
+}
+function renderFlame(t){
+ if(!fState)return;
+ const a=fState,s=scene('燃烧室纵切面，气流、燃油滴、高温产物回流及掺混',706,335);
+ const defs=se('defs');
+ const grad=se('linearGradient',{id:'fl-heat-gradient'});
+ [['0%','#ffe479',.24],['35%','#ff914a',.72],['100%','#ff5c4b',.10]].forEach(([offset,clr,opacity])=>grad.append(se('stop',{offset,'stop-color':clr,'stop-opacity':opacity})));
+ defs.append(grad);s.append(defs);
+ const path=(d,c,width,fill='none',opacity=1)=>s.append(se('path',{d,stroke:c,'stroke-width':width,fill,opacity,'stroke-linejoin':'round','stroke-linecap':'round'}));
+ path('M 12 56 H 250 Q 289 54 337 62 L 661 71 V 260 L 331 273 Q 279 277 246 277 H 12 Z','#6489aa',1.4,'#122b44');
+ path('M 22 129 H 158 L 212 101 H 641 V 229 H 212 L 158 201 H 22 Z','#89a8be',1.7,'#091a2d');
+ path('M 27 151 H 99 L 133 164 L 99 178 H 27 Z','#907e62',1.3,'#302c2d');
+ for(const [y,sgn] of [[104,1],[225,-1]]){
+  for(let j=0;j<4;j++)labLine(s,126+j*8,y+sgn*6,136+j*8,y+sgn*19,'#95b9d3',2);
+ }
+ for(let j=0;j<16;j++){
+  const x=23+(j/16+.22*t*a.air)%1*609,y=j%2?87+5*Math.sin(j):248+5*Math.sin(j);
+  labArrow(s,x-9,y,x,y,flameInk.air,1.4);
+ }
+ const flameBase=a.state==='holding'?1:a.state==='weak'?.51:0;
+ const flameGlow=flameBase*(a.state==='weak'?.65+.32*Math.sin(5*t):.92+.08*Math.sin(5*t));
+ if(flameGlow>0){
+  const r=flameGlow*(flameView==='spray'?.50:1),begin=a.state==='weak'?217+15*Math.sin(4*t):183;
+  path('M '+begin+' 165 C 247 '+(107+17*(1-r))+' 349 '+(111+17*(1-r))+' 511 158 C 550 173 574 177 611 166 C 564 187 529 181 496 183 C 323 '+(215-16*(1-r))+' 232 '+(217-20*(1-r))+' '+begin+' 165 Z',
+   '#fa965c',.9,'url(#fl-heat-gradient)',r);
+ }
+ for(let j=0;j<28;j++){
+   const f=(j/28+t*.44*a.air)%1,x=133+190*f,y=165+((j%9)-4)*(1.6+6.4*f);
+   const remaining=Math.max(.16,1-f*(.75+.30*a.swirl));
+   if(f>0.78&&flameView==='mixing')continue;
+   s.append(se('circle',{cx:x,cy:y,r:(1.1+1.9*a.fuel)*remaining,fill:flameInk.drop,opacity:(1-f*.72)*(flameView==='spray'?1:.61)}));
+ }
+ if(a.swirl>.04){
+  const clr=flameBase>0?flameInk.return:'#7ca9d4',amp=25+25*a.swirl;
+  for(const side of [-1,1]){
+   const y=165+side*21;
+   path('M 195 '+y+' C 220 '+(y+side*amp)+' 343 '+(y+side*amp)+' 364 '+y+' C 342 '+(y-side*16)+' 225 '+(y-side*12)+' 195 '+y,
+    clr,flameView==='balance'?2:1.15,'none',.35+.36*a.swirl);
+   for(let j=0;j<3;j++){
+    const q=(t*(.22+a.swirl*.22)+j/3)%1,angle=-q*Math.PI*2;
+    const x=279+84*Math.cos(angle),yy=y+side*amp*.54*Math.sin(angle);
+    const ang=angle-.1;
+    labArrow(s,x,yy,279+84*Math.cos(ang),y+side*amp*.54*Math.sin(ang),clr,flameView==='balance'?2:1);
+   }
+  }
+ }
+ for(const [x,y,sgn] of [[472,103,1],[527,103,1],[472,227,-1],[527,227,-1]]){
+  for(let j=0;j<4;j++){
+   const q=(j/4+t*.88)%1,xx=x+25*q,yy=y+sgn*45*q;
+   labArrow(s,xx-4,yy-5*sgn,xx,yy,flameInk.dilution,flameView==='mixing'?2.4:1.2);
+  }
+ }
+ labText(s,23,40,'主流空气 →',flameInk.air,12);
+ labText(s,37,304,'喷注',flameInk.drop,13);labLine(s,67,289,120,173,flameInk.drop,1,'4 4');
+ labText(s,220,304,'主燃区 / 回流带',flameInk.return,13);labLine(s,276,289,263,218,flameInk.return,1,'4 4');
+ labText(s,498,304,'掺混与出口',flameInk.dilution,13);labLine(s,542,289,535,226,flameInk.dilution,1,'4 4');
+ $('fl-stage').replaceChildren(s);
+}
+function updateFlame(){
+ const p=labValues(fc);
+ fState=flameModel(p.relativeFuel,p.relativeAir,p.swirlIndex);
+ const t=$('fl-status');
+ t.className=fState.state==='holding'?'ok':'notice';
+ t.textContent={holding:'稳焰示意：主反应区持续放热，回流把一部分高温产物带回根部。',weak:'稳焰减弱示意：放热补给或局部停留不足，火焰可变短、间歇或脱离锚定区。',out:'吹熄示意：热量与停留条件不足时火焰停止。空气和雾滴仍可通过，冷态回流不等于能维持火焰。'}[fState.state];
+ renderFlame(flAnim.time());
+}
+function viewF(id){
+ flameView=id;
+ for(const k of ['spray','balance','mixing'])$('fl-'+k).setAttribute('aria-pressed',String(k===id));
+ $('fl-explain').textContent={spray:'液滴逐渐变小用于说明蒸发。真实破碎与蒸发受相对速度、温度、压力和多种物性支配。',balance:'观察回流迹线的方向。回流区可输送高温产物到上游根部，创造有利于连续点燃新混合气的局部环境。',mixing:'下游冷空气射流与燃烧产物混合，影响出口径向温度分布。示意不表示真机开孔、流量分配或温度值。'}[id];
+ renderFlame(flAnim.time());
+}
+function setF(vals){Object.keys(fc).forEach((k,i)=>{fc[k].input.value=vals[i];});updateFlame();}
+for(const k of ['spray','balance','mixing'])$('fl-'+k).onclick=()=>viewF(k);
+$('fl-stable').onclick=()=>setF([94,100,65]);$('fl-lean').onclick=()=>setF([49,142,49]);
+$('fl-reset').onclick=()=>{flAnim.reset();setF([94,100,65]);viewF('balance');};
+key($('fl-key'),[[flameInk.air,'供气'],[flameInk.drop,'液滴'],[flameInk.heat,'火焰与高温区'],[flameInk.return,'回流'],[flameInk.dilution,'掺混气']].map(([color,name])=>({name,color})));
+updateFlame();viewF('balance');initEmbed();
+
+</script><script id="course-return-context">
+(function () {
+  const destination = document.getElementById('course-back');
+  const from = location.hash.slice(1);
+  const launchedFrom = ["1.1.1","1.1.2","1.1.3","1.1.4","1.1.5","1.1.6","1.1.7","1.1.8","1.2.1","1.2.2","1.2.3","1.2.4","1.2.5","1.2.6","1.2.7","1.2.8","1.3.1","1.3.2","1.3.3","10.1.1","10.1.2","10.2.1","10.2.2","10.2.3","10.2.4","10.2.5","11.1.1","11.1.2","11.1.3","11.1.4","11.1.5","11.1.6","11.1.7","11.2.1","11.2.2","11.2.3","11.2.4","11.2.5","11.2.6","11.2.7","11.3.1","11.3.2","11.3.3","11.3.4","11.3.5","11.3.6","11.3.7","11.4.1","11.4.2","11.4.3","11.4.4","11.4.5","11.4.6","11.4.7","11.5.1","11.5.2","11.5.3","11.5.4","11.5.5","11.5.6","11.5.7","11.6.1","11.6.2","11.6.3","11.6.4","11.6.5","11.6.6","11.6.7","11.7.1","11.7.2","11.7.3","11.7.4","11.7.5","11.7.6","11.7.7","2.1.1","2.1.2","2.1.3","2.1.4","2.1.5","2.1.6","2.1.7","2.1.9","2.2.1","2.2.2","2.2.3","2.2.4","2.2.5","2.2.6","2.2.8","2.2.9","2.3.1","2.3.10","2.3.2","2.3.3","2.3.4","2.3.5","2.3.6","2.3.7","2.3.9","3.1.1","3.1.10","3.1.11","3.1.12","3.1.13","3.1.14","3.1.15","3.1.16","3.1.17","3.1.18","3.1.19","3.1.2","3.1.20","3.1.3","3.1.4","3.1.5","3.1.6","3.1.7","3.1.8","3.1.9","3.2.1","3.2.10","3.2.11","3.2.2","3.2.3","3.2.4","3.2.5","3.2.6","3.2.7","3.2.8","3.2.9","3.3.1","3.3.2","3.3.3","3.3.4","3.3.5","3.3.6","3.3.9","4.1.1","4.1.2","4.1.3","4.1.4","4.1.5","4.1.6","4.1.8","4.2.1","4.2.10","4.2.2","4.2.3","4.2.4","4.2.5","4.2.6","4.2.7","4.2.8","4.2.9","4.3.1","4.3.2","4.3.3","4.3.4","4.3.5","4.4.1","4.4.10","4.4.11","4.4.12","4.4.13","4.4.14","4.4.15","4.4.16","4.4.17","4.4.18","4.4.19","4.4.2","4.4.3","4.4.4","4.4.5","4.4.6","4.4.7","4.4.8","4.4.9","5.1.1","5.1.2","5.1.3","5.1.4","5.2.1","5.2.2","5.2.3","5.2.4","5.2.6","5.3.1","5.4.1","5.4.2","5.4.3","5.4.4","6.1.1","6.1.2","6.1.3","6.1.4","6.1.5","6.1.6","6.2.1","6.2.2","6.3.1","6.3.2","6.3.3","6.4.1","6.4.2","7.1.1","7.1.2","7.1.3","7.1.4","7.1.5","7.1.6","7.1.7","7.1.8","7.2.1","7.2.2","8.1.1","8.1.2","8.1.3","8.1.4","8.1.5","8.1.6","8.1.7","8.2.1","8.2.2","8.2.3","8.2.4","8.2.5","9.1.1","9.1.2","9.2.1","9.2.2","9.2.3","9.2.4","9.3.1","9.3.2","9.3.5","9.3.6","P1.1","P2.1","P2.2","P3.1","P3.2","P4.1","P4.2","P5.1","P5.2","P6.1","P6.2","P7.1","P7.2","P7.3","P7.4","P7.5","P7.6","P8.1","P8.2","P8.3","P8.4","P8.5","P8.6"].includes(from);
+  const prior = document.querySelector('#return, #return-link, .cover .return, .mast a, .masthead a, .crumb .standalone-nav, .top .standalone-nav');
+  function sync() {
+    if (launchedFrom) destination.href = '动力机械热动力学_交互知识图谱.html#' + from;
+    else if (prior && prior.getAttribute('href')?.startsWith('动力机械热动力学_交互知识图谱.html#')) destination.href = prior.getAttribute('href');
+  }
+  sync();
+  destination.addEventListener('focus',sync);
+  destination.addEventListener('click',sync);
+})();
+</script>
+<dialog id="course-qa-dialog" aria-label="图谱问答"><button class="qa-dialog-close" type="button" id="course-qa-close" aria-label="关闭图谱问答">关闭</button></dialog>
+<script id="course-qa-panel">
+(() => {
+  const trigger=document.getElementById('course-qa-entry');
+  const dialog=document.getElementById('course-qa-dialog');
+  if(!trigger||typeof dialog?.showModal!=='function') return;
+  const close=document.getElementById('course-qa-close');
+  let frame=null;
+  function currentPoint() {
+    const pattern=/^(?:P\d+\.\d+|\d+\.\d+\.\d+)$/i;
+    const address=location.hash.slice(1);
+    if(pattern.test(address)) return address;
+    const back=document.getElementById('course-back')?.getAttribute('href')||'';
+    const fallback=back.split('#')[1];
+    if(pattern.test(fallback||'')) return fallback;
+    const panel=document.getElementById('reading-panel');
+    const label=panel&&!panel.hidden?panel.querySelector('.kicker')?.textContent?.split(' · ')[0]:'';
+    return pattern.test(label||'')?label:'';
+  }
+  trigger.addEventListener('click',e=>{
+    if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey) return;
+    e.preventDefault();
+    const point=currentPoint();
+    if(!frame) {
+      frame=document.createElement('iframe');
+      frame.title='动力机械热动力学图谱问答';
+      frame.src=trigger.getAttribute('href')+(point?'?point='+encodeURIComponent(point):'');
+      dialog.append(frame);
+    } else frame.contentWindow?.postMessage({type:'course:qa-context',id:point},'*');
+    if(!dialog.open) dialog.showModal();
+  });
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>trigger.focus());
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog) return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();
+  });
+  window.addEventListener('message',e=>{
+    if(dialog.open&&frame&&e.source===frame.contentWindow&&e.data?.type==='course:qa-close') dialog.close();
+  });
+})();
+</script>
+
+</body></html>

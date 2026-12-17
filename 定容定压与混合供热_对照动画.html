@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奥托、迪塞尔与萨巴特循环对照｜动力机械热动力学</title>
+<style>
+:root{color-scheme:light;--bg:#edf3f7;--ink:#172f46;--muted:#4f667b;--line:#d3e0ea;--navy:#112e4a;--blue:#155a84;--otto:#ad4a2a;--diesel:#087467;--dual:#654887;--otto-bg:#faefe8;--diesel-bg:#e8f5f0;--dual-bg:#f2edf8;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.53}
+h1,h2,h3,p{margin:0}button,input,a{font:inherit}
+button{cursor:pointer}button:disabled{cursor:default;opacity:.51}
+:focus-visible{outline:3px solid #0b69a4;outline-offset:3px}
+.wrap{width:min(1240px,calc(100% - 44px));margin:auto}
+.mast{background:var(--navy);color:#d8e9f8;font-size:14px}
+.mast .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}
+.mast a{color:#eff8ff;text-decoration:none}.mast a:hover{text-decoration:underline;text-underline-offset:.2em}
+main.wrap{padding:21px 0 24px}
+.intro{padding-bottom:14px}
+h1{font-size:clamp(25px,3vw,38px);line-height:1.21;letter-spacing:-.025em}
+.intro p{margin-top:8px;color:var(--muted);font-size:14px}
+.playbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 11px;background:white;border:1px solid var(--line);border-radius:9px}
+.playbar button{min-height:39px;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);font-size:14px;white-space:nowrap}
+.playbar button:not(:disabled):hover{background:#edf5fa;border-color:#a5bfd3}
+#play{min-width:80px;border-color:var(--blue);background:var(--blue);color:white;font-weight:700}
+#play:hover{background:#10476b}
+.scrub{display:flex;align-items:center;gap:10px;flex:1 1 200px;margin-left:4px}
+.scrub input{width:100%;min-width:0;accent-color:var(--blue)}
+.scrub output{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tab-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+.cycle-tab{min-height:45px;padding:6px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font-size:14px;font-weight:700}
+.cycle-tab small{margin-left:7px;color:var(--muted);font-size:12px;font-weight:500}
+.cycle-tab[data-mode="otto"]{--accent:var(--otto);--tint:var(--otto-bg)}
+.cycle-tab[data-mode="diesel"]{--accent:var(--diesel);--tint:var(--diesel-bg)}
+.cycle-tab[data-mode="dual"]{--accent:var(--dual);--tint:var(--dual-bg)}
+.cycle-tab:hover{border-color:#8daac0}
+.cycle-tab[data-completed="true"]::after{content:"✓";margin-left:6px;color:#287365;font-weight:750}
+.cycle-tab[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.stroke-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 11px}
+.stroke-tab{min-height:36px;padding:4px 5px;border:1px solid #d4e2eb;border-radius:6px;background:#f8fbfd;color:var(--muted);font-size:13px}
+.stroke-tab small{margin-left:5px;font-size:11px}
+.stroke-tab[aria-pressed="true"]{background:#e0eef8;border-color:#94bad5;color:var(--blue);font-weight:700}
+.boards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:12px}
+.panel{background:white;border:1px solid var(--line);border-radius:11px;min-width:0;overflow:hidden}
+.mechanism{display:flex;flex-direction:column}
+.panel-head{min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:7px;padding:9px 13px;border-bottom:1px solid #e6edf3}
+.panel-head h2{font-size:17px}
+.valves{display:flex;gap:5px}
+.valve-state{font-size:11px;padding:3px 6px;background:#edf2f6;border:1px solid #dce7ee;border-radius:5px;color:#3f546a;white-space:nowrap}
+.valve-state[data-open="true"]{color:#145984;background:#e8f4fd;border-color:#b9d6ec;font-weight:700}
+.valve-state.exhaust[data-open="true"]{color:#086c61;background:#e8f5ef;border-color:#afd9ca}
+svg.art{display:block;width:100%;height:auto;font-family:inherit}
+.engine-art{background:#f8fbfd}
+.art .label{font-size:15px;fill:#273f55;font-weight:700}
+.art .secondary{font-size:12px;fill:#536f85}
+.art .small{font-size:11px;fill:#50677b}
+.art .axis-title{font-size:13px;fill:#354f66;font-weight:700}
+.art .tick{font-size:12px;fill:#4f667b}
+.pv-inset .axis-title{font-size:14px}
+.pv-inset .tick{font-size:13px}
+.art .chart-note{font-size:12px;fill:#6d8294;paint-order:stroke;stroke:#fff;stroke-width:3}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:auto;border-top:1px solid #e6edf3}
+.metric{padding:9px 10px 10px}
+.metric+.metric{border-left:1px solid #e6edf3}
+.metric p{font-size:12px;color:var(--muted)}
+.metric output{font-size:19px;font-weight:750;font-variant-numeric:tabular-nums}
+.metric small{font-size:10px;margin-left:.2em;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:5px 15px;padding:7px 12px 0;color:var(--muted);font-size:11px}
+.leg-item{display:inline-flex;align-items:center;gap:6px}
+.leg-stroke{width:19px;border-top:3px solid var(--otto)}
+.leg-item:nth-child(2) .leg-stroke{border-color:var(--diesel)}
+.leg-item:nth-child(3) .leg-stroke{border-color:var(--dual);border-top-style:dashed}
+.leg-item:nth-child(4) .leg-stroke{border-color:#7891a3;border-top-width:2px;border-top-style:dashed}
+.description{border-top:1px solid #e6edf3;padding:11px 13px 13px;min-height:100px}
+.description h3{font-size:17px;color:var(--tone,var(--ink));margin:0 0 4px}
+.description p{font-size:14px}
+.description .cue{font-size:12px;color:var(--muted);margin-top:6px}
+.note{margin:10px 0 0;color:var(--muted);font-size:13px}
+@media(max-width:790px){.wrap{width:calc(100% - 26px)}.cycle-tab small,.stroke-tab small{display:none}.metric{padding-inline:7px}.metric output{font-size:17px}}
+@media(max-width:675px){.wrap{width:calc(100% - 18px)}.boards{grid-template-columns:minmax(0,1fr)}.mast{font-size:12px}main.wrap{padding-top:16px}.scrub{margin-left:0}.playbar{gap:6px;padding:8px}.playbar button{padding-inline:8px}.description{min-height:0}.panel-head{padding-inline:9px}}
+@media(max-width:360px){.metric output{font-size:15px}.valve-state{padding-inline:4px}.metric p{font-size:11px}}
+</style>
+<style id="course-edition-style">/* 课程页面共用的字体、颜色、导航和阅读层级。图中的颜色与线型由各物理模型定义。 */
+:root {
+  --course-font: "Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  --course-ink: #132e40;
+  --course-muted: #465f70;
+  --course-navy: #0c2839;
+  --course-teal: #076963;
+  --course-line: #c8d9df;
+  --course-paper: #f1f5f6;
+  --course-width: 1460px;
+  --course-pad: clamp(16px,3vw,44px);
+}
+.course-page { margin:0; padding:0; max-width:none; font:400 1rem/1.6 var(--course-font); -webkit-text-size-adjust:100%; font-variant-numeric:tabular-nums; }
+.course-page *, .course-page *::before, .course-page *::after { box-sizing:border-box; }
+.course-page [hidden] { display:none !important; }
+.course-page a { text-underline-offset:.18em; text-decoration-thickness:.085em; }
+.course-page :where(button, input, select, summary) { font-family:inherit; }
+.course-page :where(button:not(:disabled),select,summary) { cursor:pointer; }
+.course-page :where(a,button,input,select,summary,[tabindex]):focus-visible {
+  outline:3px solid #128a9a; outline-offset:3px; box-shadow:0 0 0 2px #fff;
+}
+.course-page :where(h1,h2,h3,h4,p,figcaption) { overflow-wrap:break-word; }
+.course-page :where(h1,h2,h3,h4) { text-wrap:pretty; }
+.course-page :where(input[type=range]) { accent-color:#0d837c; }
+.course-page .course-nav { background:var(--course-navy); color:#eff7f8; border-bottom:1px solid #325362; position:relative; z-index:2; }
+.course-nav-inner { width:min(100%,var(--course-width)); margin:auto; padding:0 var(--course-pad); min-height:53px; display:flex; align-items:stretch; gap:18px; justify-content:space-between; }
+.course-nav .course-brand, .course-nav .course-links a { display:inline-flex; align-items:center; color:#e3eef2; text-decoration:none; line-height:1.35; white-space:nowrap; }
+.course-nav .course-brand { gap:12px; font-size:1.03rem; font-weight:720; letter-spacing:.05em; }
+.course-mark { width:26px; height:23px; display:inline-flex; gap:3px; align-items:center; border-bottom:2px solid #78d4c8; }
+.course-mark i { width:4px; height:10px; background:#78d4c8; border-radius:1px; }
+.course-mark i:nth-child(2) { height:16px; } .course-mark i:nth-child(3) { height:12px; } .course-mark i:last-child { height:7px; }
+.course-nav .course-links { display:flex; align-items:stretch; gap:clamp(12px,2.1vw,30px); }
+.course-nav .course-links a { position:relative; padding:10px 1px; font-size:.88rem; }
+.course-nav .course-links a:hover, .course-nav .course-links a[aria-current] { color:#9ce2d8; }
+.course-nav .course-links a[aria-current]::after { content:""; position:absolute; inset:auto 1px 0; height:3px; background:#8cdace; }
+.course-nav .course-links .course-back { border-left:1px solid #48616e; align-self:center; padding:2px 0 2px 15px; }
+.course-skip { position:absolute; z-index:10; top:4px; left:8px; transform:translateY(-180%); padding:8px 14px; background:white; border-radius:4px; color:#073f57; }
+.course-skip:focus { transform:none; }
+.course-page main:focus { outline:0; }
+.course-page :where(h1,.hero h1,.intro h1,.top h1,.cover h1) { line-height:1.22; }
+.course-page.course-lesson, .course-page.course-index, .course-page.course-detail { background:var(--course-paper); }
+.course-page .course-context { margin:0 0 7px; display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; color:#326b70; font-size:.84rem; line-height:1.45; font-weight:680; letter-spacing:.03em; }
+.course-context span+span { border-left:1px solid #acc6c9; padding-left:14px; }
+.course-page .course-task { background:#f6fbfa; color:#183d43; border:1px solid #bad6d1; border-left:4px solid #238878; border-radius:8px; padding:11px 16px; display:flex; align-items:start; flex-wrap:wrap; gap:6px 20px; margin:0 0 15px; font-size:.94rem; line-height:1.65; }
+.course-task > p { flex:1 1 480px; margin:0; }
+.course-task b { color:#0b645a; font-size:.86rem; margin-right:.8em; }
+.course-task > details { flex:0 1 auto; margin:0; background:transparent; border:none; padding:0; }
+.course-task > details[open] { flex-basis:100%; }
+.course-task summary { color:#0b665d; font-weight:650; padding:0 3px; }
+.course-task details p { color:#234953; margin:.4em 0 .1em; padding-left:1em; border-left:2px solid #9cbeb9; }
+.course-lesson > .masthead, .course-lesson > .mast, .course-paper > header.top, .course-assembly .page > .course,
+.course-flame .cover .return, .course-detail .toolbar > a[href="index.html"] { display:none; }
+.course-page.course-lesson :is(main.wrap,main.shell,main.page), .course-flame .cover>.wrap {
+  width:min(100%,var(--course-width)); margin:0 auto; padding-left:var(--course-pad); padding-right:var(--course-pad);
+}
+.course-page.course-lesson :is(main.wrap,main.shell,main.page) { padding-top:0; padding-bottom:30px; }
+.course-page.course-lesson :is(.intro,.shell>.top,.cover>.wrap) { background:transparent; color:var(--course-ink); border:none; padding-top:21px; padding-bottom:13px; margin:0; min-height:0; }
+.course-page.course-lesson .cover { background:transparent; border:0; }
+.course-page.course-lesson :is(.intro h1,.shell>.top h1,.cover h1) {
+  color:var(--course-ink); font-size:clamp(1.65rem,2.8vw,2.45rem); font-weight:740; line-height:1.23; letter-spacing:.015em; margin:3px 0 5px;
+}
+.course-page.course-lesson :is(.intro p,.shell>.top p,.cover .wrap>div>p:last-child) { color:var(--course-muted); font-size:1rem; line-height:1.65; max-width:85ch; }
+.course-page.course-lesson .shell>.top { margin:0; }
+.course-page.course-lesson .intro .tag, .course-page.course-lesson .intro .ideal { background:#e3efed; border:1px solid #bfd4d0; color:#1a5e57; }
+.course-page.course-shell,.course-page.course-assembly,.course-page.course-flame { color-scheme:light; }
+.course-shell .shell>.grid, .course-shell .shell>.panel, .course-assembly .layout, .course-assembly .rack,
+.course-flame main.wrap>:is(.lesson,.controls,.layout,.measurements,.conclusion) { color-scheme:dark; }
+.course-flame .preset-line, .course-flame .buttons { color:var(--ink); }
+.course-shell .shell>.about { color:#38576a; }
+.course-shell .shell>.about a { color:#075e75; }
+.course-lesson :where(.playbar,.panel,.box,.viewport,.rack,.lesson,.controls) { border-radius:10px; }
+.course-lesson :where(.panel h2,.box h2,.head h2,.box-head h2) { font-size:1.14rem; line-height:1.4; }
+.course-lesson :where(.cue p,.phase-info p,.about,.readouts,.controls label,.panel-head p,.box-head p,.metrics small,.stats small) { font-size:.875rem; }
+.course-lesson :where(.actions button,.playbar button,.toolbar button,.controls button,.segments button,.tabs button) { min-height:34px; font-size:.875rem; }
+.course-lesson :where(.panel,.box,.stage,.panes,.controls,.about,.layout,.actions,.top,.chart,.grid>*) { min-width:0; }
+.course-lesson :where(.tableBox,.formula-expression) { overflow-x:auto; }
+.course-lesson :where(.tableBox table) { font-size:.9rem; }
+.course-lesson .tableBox :where(th,td) { padding:.5em .65em; }
+/* 保留可旋转的深色图场。课程入口与全站共用同一字级。 */
+.course-atlas { background:#091925; }
+.course-atlas>.hero { background:linear-gradient(110deg,#0c2839,#103747); border-bottom-color:#305163; padding:20px 0 16px; }
+.course-atlas .wrap { width:min(100%,var(--course-width)); padding-left:var(--course-pad); padding-right:var(--course-pad); }
+.course-atlas .hero h1 { font:740 clamp(1.8rem,3vw,2.65rem)/1.24 var(--course-font); color:#f2f8f8; -webkit-text-fill-color:currentColor; background:none; letter-spacing:.02em; }
+.course-atlas .hero .kicker,.course-detail .hero .course { color:#8fd8ca; font-size:.85rem; letter-spacing:.08em; font-weight:680; }
+.course-atlas .hero .intro { font-size:1rem; line-height:1.6; color:#c9dce4; }
+.course-atlas .counters span { font-size:.85rem; }
+.course-atlas .learning-entry { gap:12px; margin:14px 0; }
+.course-atlas .learning-entry article { padding:12px 14px; background:#143241; border-color:#345666; border-radius:8px; }
+.course-atlas .learning-entry b { color:#f0f7f8; font-size:1rem; }
+.course-atlas .learning-entry p,.course-atlas .learning-entry a,.course-atlas .filters label,.course-atlas .map-controls button { font-size:.87rem; }
+.course-atlas .learning-entry p { color:#c3d5de; }
+.course-atlas .learning-entry a { color:#9de0d5; }
+.course-atlas .filters { gap:8px; grid-template-columns:minmax(150px,1.35fr) repeat(5,minmax(100px,1fr)) auto; }
+.course-atlas .filters :is(select,input),.course-atlas .filters button { min-height:36px; font-size:.87rem; }
+.course-atlas .hint,.course-atlas .panel :where(p,li),.course-atlas .foot { font-size:.87rem; }
+.course-detail .hero { background:linear-gradient(110deg,#0c2839,#103747); padding:18px var(--course-pad) 16px; }
+.course-detail .hero h1 { font-size:clamp(1.8rem,3vw,2.4rem); letter-spacing:.015em; }
+.course-detail .hero p:not(.course) { font-size:1rem; }
+.course-detail .facts li,.course-detail .toolbar :is(a,button,input),.course-detail .fusion-path button { font-size:.875rem; }
+.course-detail .toolbar :is(a,button,input) { min-height:34px; }
+.course-detail .surface { border-color:#cfdee3; border-radius:10px; }
+.course-detail .knowledge-body { color:var(--course-ink); font-size:1rem; line-height:1.75; }
+.course-detail .knowledge-body :where(p,li),.course-detail .lecture-explain p,.course-detail .lecture-guide { font-size:1rem; line-height:1.75; }
+.course-detail .knowledge-body :is(h3,.lecture-explain h3,.lecture-visual h3) { font-size:1.08rem; color:#173c4e; line-height:1.4; }
+.course-detail .knowledge-body :is(h4,.formula h4) { font-size:.98rem; line-height:1.45; }
+.course-detail .lecture-visual .figure-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
+.course-detail .lecture-visual :is(figcaption,.source-line), .course-detail .knowledge-body .lecture-sources li { font-size:.86rem; line-height:1.55; }
+.course-detail .lecture-visual figure { border:1px solid var(--course-line); padding:10px; background:#fff; }
+.course-detail .lecture-explain,.course-detail .fusion-path { border-color:var(--course-line); background:#f3f8fa; }
+.course-detail .knowledge-formulas .formula { background:#f8fafb; border-color:var(--course-line); }
+.course-detail .lecture-guide { background:#eaf5f2; border-left-color:#208579; }
+.course-detail .lecture-guide b { display:block; color:var(--course-teal); font-size:.85rem; }
+.course-detail .point-check { margin:12px 0 16px; padding:12px 15px; border:1px solid #cadbd5; background:#f7fbf9; border-radius:8px; }
+.course-detail .point-check h3,.course-detail .point-check p { margin:0 0 .3em; }
+.course-detail .point-check summary { color:#09675c; font-size:.93rem; font-weight:670; }
+.course-detail .point-check details p { margin:.4em 0 0; }
+.course-detail .knowledge-figure,.course-detail .formula,.course-detail .lecture-explain { border-radius:8px; }
+.course-detail .figure-dialog .figure-viewport img { height:auto; }
+html[data-graph-embed]:not([data-graph-embed=""]) :is(.course-nav,.course-skip,.course-task,.course-context) { display:none; }
+html[data-graph-embed]:not([data-graph-embed=""]) .course-page.course-lesson :is(main.shell,main.wrap) { width:100%; padding:8px; }
+html[data-graph-embed]:not([data-graph-embed=""]) .course-page.course-lesson :is(.intro,.shell>.top) { padding:4px 0 8px; }
+/* 讲义索引与知识点阅读面板使用同一种纸面与行距。 */
+.course-index { color:var(--course-ink); color-scheme:light; }
+.catalog-hero { background:#edf4f4; border-bottom:1px solid var(--course-line); }
+.catalog-hero>div,.catalog-layout { max-width:var(--course-width); margin:auto; padding-inline:var(--course-pad); }
+.catalog-hero>div { padding-block:22px 18px; }
+.catalog-hero h1 { font-size:clamp(1.8rem,3vw,2.45rem); line-height:1.25; margin:0 0 4px; color:var(--course-ink); }
+.catalog-hero p { margin:0; color:var(--course-muted); }
+.catalog-layout { display:grid; grid-template-columns:200px minmax(0,1fr); align-items:start; gap:clamp(17px,2.6vw,38px); padding-block:18px 45px; }
+.catalog-topics { position:sticky; top:14px; background:#fff; border:1px solid var(--course-line); border-radius:9px; padding:10px 12px; }
+.catalog-topics h2 { font-size:1rem; margin:0 0 6px; }
+.catalog-topics a { color:#28495b; padding:5px 3px; display:flex; justify-content:space-between; gap:7px; font-size:.9rem; border-top:1px solid #e5edef; text-decoration:none; }
+.catalog-topics a:hover,.catalog-topics a:focus-visible { color:var(--course-teal); text-decoration:underline; }
+.catalog-topics small { color:#536e78; font-size:.79rem; }
+.catalog-content { min-width:0; }
+.catalog-tools { display:flex; align-items:end; flex-wrap:wrap; gap:8px 12px; }
+.catalog-tools label { flex:1 1 260px; font-size:.87rem; color:var(--course-muted); font-weight:650; }
+.catalog-tools input { display:block; width:100%; margin-top:3px; height:41px; padding:7px 12px; color:var(--course-ink); border:1px solid #9db5be; border-radius:6px; background:#fff; font:inherit; font-size:1rem; }
+.catalog-tools button { min-height:41px; padding:6px 14px; border:1px solid #a3bac1; border-radius:6px; background:#fff; color:#195666; font-size:.93rem; }
+.catalog-tools button:disabled { opacity:.55; cursor:default; }
+.catalog-count { margin:5px 0 16px; color:var(--course-muted); font-size:.88rem; }
+.catalog-group { margin-bottom:22px; scroll-margin-block:16px; }
+.catalog-group h2 { margin:0; padding-bottom:6px; border-bottom:2px solid #aec9cb; color:var(--course-ink); font-size:1.17rem; }
+.catalog-group h2 small { color:#54707a; font-size:.78rem; font-weight:500; margin-left:.65em; }
+.catalog-group ul { margin:0; padding:0; list-style:none; display:grid; gap:0 18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr)); }
+.catalog-group li { border-bottom:1px solid #cedde2; min-width:0; padding:9px 0; }
+.catalog-group li a { display:block; color:#10586b; text-decoration:none; overflow-wrap:anywhere; }
+.catalog-group li a:hover b { text-decoration:underline; }
+.catalog-group b { font-size:1rem; color:#173a4d; }
+.catalog-group li span,.catalog-group li small { display:block; color:#486471; font-size:.82rem; line-height:1.55; }
+.catalog-group li small { color:#526a74; margin-top:2px; }
+@media(max-width:1100px) { .course-atlas .filters { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:800px) {
+  .catalog-layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .catalog-topics { position:static; }
+  .catalog-topics div { display:flex; flex-wrap:wrap; gap:2px 14px; }
+  .catalog-topics a { border-top:0; font-size:.86rem; }
+  .course-page .course-context { margin-bottom:4px; }
+}
+@media(max-width:620px) {
+  .course-nav-inner { flex-wrap:wrap; gap:0 12px; padding-top:7px; }
+  .course-brand { min-height:33px; }
+  .course-nav .course-links { flex:1 1 100%; justify-content:flex-start; gap:20px; flex-wrap:wrap; }
+  .course-nav .course-links a { padding:7px 0; min-height:33px; }
+  .course-nav .course-links .course-back { padding-left:10px; margin-left:auto; }
+  .course-atlas .learning-entry { grid-template-columns:1fr; gap:7px; }
+  .course-atlas .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .course-page .course-task { display:block; padding:9px 12px; }
+  .course-task>details { margin-top:3px; }
+  .course-detail .lecture-explain,.course-detail .lecture-visual figure { padding:8px; }
+  .course-detail .lecture-visual .figure-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .course-page *, .course-page *::before, .course-page *::after { scroll-behavior:auto !important; transition-duration:0s !important; }
+}
+@media print {
+  .course-page :is(.course-nav,.course-skip,.catalog-topics,.catalog-tools,.catalog-count) { display:none; }
+  .course-index,.course-detail,.course-page .catalog-hero { color:black; background:#fff; }
+  .catalog-layout { display:block; }
+  .catalog-group li,.course-page figure,.course-page .formula,.course-page .course-task { break-inside:avoid; }
+}
+
+.course-detail .figure-reading { display:block; margin-top:3px; color:var(--course-muted); font-weight:400; }
+
+/* 仅在学生主动提问时加载问答页，关闭后保留本页对话。 */
+.course-page .course-links #course-qa-entry { color:#a0ebdb; font-weight:700; }
+.course-page #course-qa-dialog {
+  color-scheme:light; position:fixed; inset:0; margin:auto max(12px,3vw) auto auto;
+  padding:0; width:min(695px,calc(100vw - 28px)); max-width:none; height:min(760px,87vh);
+  height:min(760px,87dvh); max-height:none; overflow:hidden; color:#173b49;
+  background:#f2f7f6; border:1px solid #9bb8b9; border-radius:13px; box-shadow:0 18px 70px #082a3c40;
+}
+.course-page #course-qa-dialog:not([open]) { display:none; }
+.course-page #course-qa-dialog::backdrop { background:#071d3180; }
+#course-qa-dialog iframe { display:block; width:100%; height:100%; border:0; background:#f2f7f6; }
+.course-page .qa-dialog-close { position:absolute; z-index:1; top:12px; right:12px; font:600 .89rem/1.5 var(--course-font); padding:5px 12px; color:#235454; background:white; border:1px solid #a7c3bf; border-radius:6px; cursor:pointer; }
+@media(max-width:620px) {
+  .course-nav .course-links { column-gap:clamp(8px,3vw,17px); }
+  .course-page #course-qa-dialog { width:calc(100vw - 12px); height:94vh; height:94dvh; margin:auto; border-radius:9px; }
+  .course-page .qa-dialog-close { top:8px; right:8px; }
+}
+
+/* 问答内按原编号打开同一讲义，保留公式、图解与实验入口。 */
+.qa-lecture-view .course-detail > :not(main):not(dialog) { display:none !important; }
+.qa-lecture-view #course-main { display:block; width:100%; max-width:none; margin:0; padding:0; }
+.qa-lecture-view #chapters,.qa-lecture-view #workspace,.qa-lecture-view #detail { display:none; }
+.qa-lecture-view #course-main .center { display:block; width:100%; }
+.qa-lecture-view #reading-panel { padding:clamp(9px,3vw,20px); margin:0; border:0; border-radius:0; box-shadow:none; }
+</style>
+</head>
+<body class="course-page course-lesson course-paper"><a class="course-skip" href="#course-main">跳到主要内容</a><nav class="course-nav" aria-label="课程导航"><div class="course-nav-inner"><a class="course-brand" href="index.html"><span class="course-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>动力机械热动力学</a><div class="course-links"><a href="index.html">三维图谱</a><a href="图文讲义索引.html" aria-current="location">图文讲义</a><a href="图文讲义索引.html#theme-P">工程实践</a><a href="图谱问答.html" id="course-qa-entry" aria-haspopup="dialog">图谱问答</a><a class="course-back" id="course-back" href="动力机械热动力学_交互知识图谱.html#3.1.5">返回知识点</a></div></div></nav>
+<header class="mast"><div class="wrap">
+  <a id="return-link" href="动力机械热动力学_交互知识图谱.html#3.1.5">← 返回知识图谱</a>
+  <p>动力机械热动力学 · 3.1.5–3.1.7</p>
+</div></header>
+<main id="course-main" tabindex="-1" class="wrap">
+  <header class="intro">
+    <div class="course-context"><span>主题 2　/　能量转换与热力循环</span><span>热力循环动画</span></div><h1>奥托、迪塞尔与萨巴特循环对照</h1>
+    <p>先选一个循环，再播放。已完成的 <i>p</i>–<i>V</i> 曲线保留在图中。三种循环的压缩比均为 <span id="compression-target">10</span>，每循环供热 <span id="heat-target">1100</span> kJ/kg。</p>
+  </header><section class="course-task" aria-label="本页学习任务"><p><b>观察任务</b>保持共同的压缩比与供热量，逐一播放三个循环，在上止点附近辨认供热段。</p><details><summary>核对要点</summary><p>定容供热在 p–V 图上沿竖直方向，定压供热沿水平方向，混合供热依次经历这两段。比较循环功时需看整个闭合回线。</p></details></section>
+  <div class="playbar" role="group" aria-label="动画播放控制">
+    <button id="play" type="button">播放</button>
+    <button id="restart" type="button">重播</button>
+    <button id="previous" type="button">上一冲程</button>
+    <button id="next" type="button">下一冲程</button>
+    <div class="scrub">
+      <input id="timeline" type="range" min="0" max="13.2" value="0" step="0.01" aria-label="动画播放进度">
+      <output id="time-readout" aria-live="off">0.0 / 13.2 秒</output>
+    </div>
+  </div>
+  <div class="tab-strip" role="group" aria-label="选择循环">
+    <button type="button" class="cycle-tab" data-mode="otto">奥托循环 <small>定容供热</small></button>
+    <button type="button" class="cycle-tab" data-mode="diesel">迪塞尔循环 <small>定压供热</small></button>
+    <button type="button" class="cycle-tab" data-mode="dual">萨巴特循环 <small>混合供热</small></button>
+  </div>
+  <div class="stroke-tabs" role="group" aria-label="选择冲程">
+    <button type="button" class="stroke-tab" data-stroke="intake">进气 <small>0°–180°</small></button>
+    <button type="button" class="stroke-tab" data-stroke="compress">绝热压缩 <small>180°–360°</small></button>
+    <button type="button" class="stroke-tab" data-stroke="power">供热与膨胀 <small>360°–540°</small></button>
+    <button type="button" class="stroke-tab" data-stroke="exhaust">排气 <small>540°–720°</small></button>
+  </div>
+  <div class="boards">
+    <section class="panel mechanism" aria-labelledby="engine-heading">
+      <div class="panel-head">
+        <h2 id="engine-heading">气缸剖面</h2>
+        <div class="valves"><span id="intake-state" class="valve-state">进气门 · 关</span><span id="exhaust-state" class="valve-state exhaust">排气门 · 关</span></div>
+      </div>
+      <svg class="art engine-art" viewBox="0 0 600 495" role="img" aria-labelledby="engine-svg-title engine-svg-desc">
+        <title id="engine-svg-title">四冲程发动机剖面动画</title>
+        <desc id="engine-svg-desc">曲轴带动连杆与活塞，实时显示进排气门和气流状态。</desc>
+        <defs>
+          <pattern id="drawing-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#eaf0f4" stroke-width=".8"/></pattern>
+          <linearGradient id="head-steel" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f1f5f8"/><stop offset="1" stop-color="#c7d5e0"/></linearGradient>
+          <linearGradient id="piston-steel"><stop stop-color="#c1d0dc"/><stop offset=".24" stop-color="#f5f8fa"/><stop offset=".73" stop-color="#e0e9f0"/><stop offset="1" stop-color="#b4c6d6"/></linearGradient>
+          <linearGradient id="housing" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e9f0f5"/><stop offset="1" stop-color="#d7e3ed"/></linearGradient>
+          <radialGradient id="heat-glow"><stop stop-color="#f9a749" stop-opacity=".86"/><stop offset="1" stop-color="#f9a749" stop-opacity="0"/></radialGradient>
+          <clipPath id="head-ports"><rect width="600" height="173.11"/></clipPath>
+          <clipPath id="gas-clip"><rect id="gas-mask" x="225" y="173.11" width="140" height="12.89"/></clipPath>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#145984"/></marker>
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#086c61"/></marker>
+          <marker id="arrow-piston" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#334f67"/></marker>
+        </defs>
+        <rect width="600" height="495" fill="url(#drawing-grid)"/>
+        <path d="M202 320H388V356L402 387V454Q402 482 374 482H216Q188 482 188 454V387L202 356Z" fill="url(#housing)" stroke="#889fb1" stroke-width="2"/>
+        <rect x="216" y="156" width="158" height="211" rx="2" fill="#edf4f8" stroke="#54718a" stroke-width="2"/>
+        <rect x="208" y="157" width="17" height="203" fill="url(#head-steel)" stroke="#7791a6" stroke-width="1.8"/>
+        <rect x="365" y="157" width="17" height="203" fill="url(#head-steel)" stroke="#7791a6" stroke-width="1.8"/>
+        <line x1="295" y1="158" x2="295" y2="469" stroke="#b3c6d6" stroke-dasharray="5 5"/>
+        <circle cx="295" cy="430" r="58" fill="none" stroke="#8ca7bc" stroke-width="1.25" stroke-dasharray="5 5"/>
+        <circle cx="295" cy="430" r="33" fill="#c4d4e1" stroke="#6d869b" stroke-width="2"/>
+        <path d="M296 393a37 37 0 0 1 33 23" fill="none" stroke="#748fa7" stroke-width="1.35" stroke-dasharray="2 3"/>
+        <path d="M324 414l7 7 3-9" fill="#748fa7"/>
+        <line id="crank-arm" x1="295" y1="430" x2="295" y2="372" stroke="#2f5573" stroke-width="22" stroke-linecap="round"/>
+        <line id="crank-light" x1="295" y1="430" x2="295" y2="372" stroke="#779ab4" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="295" cy="430" r="15" fill="#edf4f9" stroke="#294f6d" stroke-width="3"/>
+        <circle cx="295" cy="430" r="4" fill="#294f6d"/>
+        <line id="rod" x1="295" y1="214" x2="295" y2="372" stroke="#36566e" stroke-width="15" stroke-linecap="round"/>
+        <line id="rod-light" x1="295" y1="214" x2="295" y2="372" stroke="#a7bfd0" stroke-width="6" stroke-linecap="round"/>
+        <circle id="crank-pin" cx="295" cy="372" r="9" fill="#edf5fb" stroke="#284d6c" stroke-width="3"/>
+
+        <rect x="225" y="173.11" width="140" height="13" id="gas" fill="#b9e1f5"/>
+        <g id="gas-specks" clip-path="url(#gas-clip)"></g>
+        <g clip-path="url(#gas-clip)"><ellipse id="warm-glow" cx="295" cy="183" rx="62" ry="31" fill="url(#heat-glow)" opacity="0"/></g>
+
+        <path d="M197 140L210 121H379L392 140V172.5H197Z" fill="url(#head-steel)" stroke="#637f96" stroke-width="2"/>
+        <g clip-path="url(#head-ports)">
+          <path d="M105 105H175Q206 105 220 129L248 171" stroke="#91a9bc" stroke-width="27" fill="none" stroke-linecap="round"/>
+          <path d="M105 105H175Q206 105 220 129L248 171" stroke="#f1f7fb" stroke-width="19" fill="none" stroke-linecap="round"/>
+          <path id="intake-passage" opacity="0" d="M105 105H175Q206 105 220 129L248 171" stroke="#a5d7f0" stroke-width="18" fill="none" stroke-linecap="round"/>
+          <path d="M485 105H415Q384 105 370 129L342 171" stroke="#91a9bc" stroke-width="27" fill="none" stroke-linecap="round"/>
+          <path d="M485 105H415Q384 105 370 129L342 171" stroke="#f1f7fb" stroke-width="19" fill="none" stroke-linecap="round"/>
+          <path id="exhaust-passage" d="M485 105H415Q384 105 370 129L342 171" stroke="#aadccc" stroke-width="18" fill="none" stroke-linecap="round" opacity="0"/>
+        </g>
+        <path d="M225 173.11H237L242 167M254 167L259 173.11H331L336 167M348 167L353 173.11H365" fill="none" stroke="#516f88" stroke-width="2"/>
+        <path d="M248 126V149M342 126V149" stroke="#8fa8bb" stroke-width="12" stroke-linecap="round"/>
+        <g id="intake-valve">
+          <path d="M248 107V166" stroke="#145984" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M236 172L242 165H254L260 172Z" fill="#addcf3" stroke="#145984" stroke-width="2.4"/>
+        </g>
+        <g id="exhaust-valve">
+          <path d="M342 107V166" stroke="#086c61" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M330 172L336 165H348L354 172Z" fill="#aee1d3" stroke="#086c61" stroke-width="2.4"/>
+        </g>
+        <line id="intake-motion" x1="270" x2="270" y1="129" y2="161" stroke="#145984" stroke-width="2.4" marker-end="url(#arrow-blue)" opacity="0"/>
+        <line id="exhaust-motion" x1="320" x2="320" y1="129" y2="161" stroke="#086c61" stroke-width="2.4" marker-end="url(#arrow-green)" opacity="0"/>
+        <path d="M291 131H299V169L296 174H293L291 169Z" fill="#fafcff" stroke="#758e9f" stroke-width="1.7"/>
+
+        <g id="intake-flow" opacity="0">
+          <path d="M115 105H170Q200 105 215 129L229 150" stroke="#145984" stroke-width="2.7" fill="none" marker-end="url(#arrow-blue)"/>
+          <path id="intake-trace" d="M119 105H170Q200 105 215 129L229 150" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 9"/>
+          <path d="M260 181Q272 194 265 218" stroke="#145984" stroke-width="2" fill="none" marker-end="url(#arrow-blue)" clip-path="url(#gas-clip)"/>
+        </g>
+        <g id="exhaust-flow" opacity="0">
+          <path d="M361 150L375 129Q390 105 419 105H477" stroke="#086c61" stroke-width="2.7" fill="none" marker-end="url(#arrow-green)"/>
+          <path id="exhaust-trace" d="M361 150L375 129Q390 105 419 105H473" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 9"/>
+          <path d="M316 217Q314 194 330 183" stroke="#086c61" stroke-width="2" fill="none" marker-end="url(#arrow-green)" clip-path="url(#gas-clip)"/>
+        </g>
+
+        <g id="piston" transform="translate(0 186)">
+          <path d="M227 0H363V38L352 49H238L227 38Z" fill="url(#piston-steel)" stroke="#365971" stroke-width="2.3"/>
+          <path d="M228 7H362M228 13H362" stroke="#55768f" stroke-width="2.1"/>
+          <path d="M237 19H353" stroke="#f7fafc" stroke-width="2"/>
+          <circle cx="295" cy="28" r="10" fill="#f5fafc" stroke="#315570" stroke-width="2.3"/>
+          <circle cx="295" cy="28" r="4" fill="#64849b"/>
+        </g>
+
+        <g id="piston-direction">
+          <line id="direction-line" x1="421" y1="222" x2="421" y2="280" stroke="#334f67" stroke-width="2" marker-end="url(#arrow-piston)"/>
+          <text id="direction-label" x="435" y="255" class="label">活塞下行</text>
+        </g>
+        <g id="volume-datum">
+          <path id="datum-line" d="M198 186H225" stroke="#6a7e91" stroke-width="1.15" stroke-dasharray="4 3"/>
+          <text id="datum-label" x="191" y="190" text-anchor="end" class="label">Vmin</text>
+        </g>
+
+        <text x="105" y="69" class="label" text-anchor="middle" fill="#145984">进气侧</text>
+        <text x="485" y="69" class="label" text-anchor="middle" fill="#086c61">排气侧</text>
+        <path d="M116 330H190L212 310" fill="none" stroke="#8097aa" stroke-width="1.15"/>
+        <text x="111" y="334" class="secondary" text-anchor="end">气缸壁</text>
+        <path d="M386 413H411L433 394" fill="none" stroke="#8097aa" stroke-width="1.15"/>
+        <text x="439" y="397" class="secondary">曲轴</text>
+        <text x="439" y="419" class="small">顺时针旋转</text>
+      </svg>
+      <div class="metrics">
+        <div class="metric"><p>曲轴转角</p><output id="angle" aria-live="off">0°</output></div>
+        <div class="metric"><p>绝对压力</p><output id="pressure" aria-live="off">0.10</output><small>MPa</small></div>
+        <div class="metric"><p>相对容积 V/V₁</p><output id="volume" aria-live="off">0.100</output></div>
+        <div class="metric"><p>已加入热量</p><output id="heat" aria-live="off">0</output><small>kJ/kg</small></div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="pv-heading">
+      <div class="panel-head"><h2 id="pv-heading"><i>p</i>–<i>V</i> 工作循环</h2></div>
+      <div class="legend" aria-label="图例">
+        <span class="leg-item"><span class="leg-stroke" aria-hidden="true"></span>奥托</span>
+        <span class="leg-item"><span class="leg-stroke" aria-hidden="true"></span>迪塞尔</span>
+        <span class="leg-item"><span class="leg-stroke" aria-hidden="true"></span>萨巴特</span>
+        <span class="leg-item"><span class="leg-stroke" aria-hidden="true"></span>共用进排气和压缩</span>
+      </div>
+      <svg class="art" viewBox="0 0 620 373" role="img" aria-labelledby="pv-title pv-desc">
+        <title id="pv-title">三种工作循环的压力容积图</title>
+        <desc id="pv-desc">活动点随活塞移动。三条彩色轨迹分别显示奥托、迪塞尔和萨巴特循环的供热、膨胀与降压部分，灰色曲线是各循环共用的压缩和进排气段。图中右上角同步放大上止点附近的供热与早期膨胀。</desc>
+        <g id="pv-grid"></g>
+        <text x="60" y="22" class="axis-title">p（MPa）</text>
+        <text x="316" y="347" text-anchor="middle" class="axis-title">相对容积 V/V₁</text>
+        <path d="M60 309H589M60 309V36" fill="none" stroke="#6f879d" stroke-width="1.2"/>
+        <g id="shared-traces"></g>
+        <g id="cycle-traces"></g>
+        <g id="pv-markers"></g>
+        <circle id="pv-pointer" r="5.6" fill="white" stroke="#ad4a2a" stroke-width="2.8"/>
+        <g class="pv-inset" role="img" aria-label="上止点附近的局部压力容积图，随主图同步绘制">
+          <defs><clipPath id="inset-area"><rect x="326" y="84" width="248" height="130"/></clipPath></defs>
+          <rect x="289" y="41" width="300" height="209" rx="7" fill="#fbfdff" stroke="#b9ccd9"/>
+          <text x="305" y="61" class="axis-title">上止点供热段放大</text>
+          <text x="326" y="78" class="tick">p（MPa）</text>
+          <g id="inset-grid"></g>
+          <path d="M326 84V214H574" fill="none" stroke="#6f879d" stroke-width="1"/>
+          <text x="450" y="242" text-anchor="middle" class="tick">V/V₁</text>
+          <g clip-path="url(#inset-area)">
+            <g id="inset-shared"></g>
+            <g id="inset-traces"></g>
+            <g id="inset-markers"></g>
+            <circle id="inset-pointer" r="3.9" fill="white" stroke="#ad4a2a" stroke-width="1.8"/>
+          </g>
+        </g>
+      </svg>
+      <div id="description" class="description" aria-live="polite">
+        <h3 id="phase">进气</h3>
+        <p id="explanation">进气门开启，活塞向下，新鲜充量进入气缸。</p>
+        <p id="cue" class="cue">气缸容积增大，本例进气压力取 0.10 MPa。</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">空气标准示例，γ = 1.4。定容供热与下止点降压以停帧表示。V₁ 为下止点容积。压缩及供热结束后的膨胀按可逆绝热计算。进、排气压力均取 0.10 MPa，两条轨迹在图上重合。</p>
+</main>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const ns = 'http://www.w3.org/2000/svg';
+const clamp = (n,low,high) => Math.min(high,Math.max(low,n));
+const lerp = (a,b,f) => a+(b-a)*f;
+const mix = (a,b,f) => lerp(a,b,clamp(f,0,1));
+const rad = Math.PI/180;
+const gamma = 1.4;
+const gasConstant = .287; // kJ/(kg K)
+const cv = gasConstant/(gamma-1);
+const cp = cv+gasConstant;
+const compressionRatio = 10;
+const heatTotal = 1100; // kJ/kg, common to every cycle
+const dualVolumeFraction = .20;
+const ambient = {v:1,p:.1,t:300}; // V/V1, MPa, K
+const vMin = 1/compressionRatio;
+const axis = {x:295,y:430};
+const crankRadius = 58;
+const rodLength = 158;
+const pinOffset = 28;
+const pistonTopAtTdc = axis.y-crankRadius-rodLength-pinOffset;
+const clearance = 2*crankRadius/(compressionRatio-1);
+const cylinderHead = pistonTopAtTdc-clearance;
+
+function mechanismAt(angle) {
+  const theta = angle*rad;
+  const crankX = axis.x+crankRadius*Math.sin(theta);
+  const crankY = axis.y-crankRadius*Math.cos(theta);
+  const wristY = crankY-Math.sqrt(rodLength**2-(crankX-axis.x)**2);
+  const pistonTop = wristY-pinOffset;
+  const gasHeight = pistonTop-cylinderHead;
+  const v = gasHeight/(clearance*compressionRatio);
+  return {crankX,crankY,wristY,pistonTop,gasHeight,v};
+}
+
+function adiabatic(initial,v) {
+  const ratio = initial.v/v;
+  return {v,p:initial.p*ratio**gamma,t:initial.t*ratio**(gamma-1)};
+}
+
+function addHeatAtV(initial,heat) {
+  const t = initial.t+heat/cv;
+  return {v:initial.v,p:initial.p*t/initial.t,t};
+}
+
+function addHeatAtP(initial,heat) {
+  const t = initial.t+heat/cp;
+  return {v:initial.v*t/initial.t,p:initial.p,t};
+}
+
+function heatEndAngle(v) {
+  if (v<=vMin+1e-12) return 360;
+  let a=360,b=540;
+  for (let i=0;i<48;i++) {
+    const middle=(a+b)/2;
+    if (mechanismAt(middle).v<v) a=middle;
+    else b=middle;
+  }
+  return (a+b)/2;
+}
+
+const compressed = adiabatic(ambient,vMin);
+const timing = {intakeEnd:2.25,powerStart:4.9,exhaustStart:10,blowdownEnd:10.65,motionEnd:12.65,cycleEnd:13.2};
+const duration = timing.cycleEnd;
+let selectedIndex=0;
+const completions=new Set();
+const cycles = [
+  {id:'otto', node:'3.1.5',title:'奥托循环',color:'#ad4a2a',heatV:heatTotal,timeV:1.48,timeP:0},
+  {id:'diesel',node:'3.1.6',title:'迪塞尔循环',color:'#087467',heatV:0,timeV:0,timeP:2.05},
+  {id:'dual', node:'3.1.7',title:'萨巴特循环',color:'#654887',heatV:dualVolumeFraction*heatTotal,timeV:1.02,timeP:1.2},
+].map(cycle => {
+  const corner = addHeatAtV(compressed,cycle.heatV);
+  const heatingEnd = addHeatAtP(corner,heatTotal-cycle.heatV);
+  return {
+    ...cycle,corner,heatingEnd,
+    endAngle:heatEndAngle(heatingEnd.v),
+    vUntil:timing.powerStart+cycle.timeV,
+    heatUntil:timing.powerStart+cycle.timeV+cycle.timeP,
+    expanded:adiabatic(heatingEnd,1),
+  };
+});
+
+function cycleFrame(cycle, local) {
+  let angle, state, segment, q=0, fraction;
+  if (local<timing.intakeEnd) {
+    angle=mix(0,180,local/timing.intakeEnd);
+    state={...ambient,v:mechanismAt(angle).v};
+    segment='intake';
+  } else if (local<timing.powerStart) {
+    angle=mix(180,360,(local-timing.intakeEnd)/(timing.powerStart-timing.intakeEnd));
+    state=adiabatic(ambient,mechanismAt(angle).v);
+    segment='compress';
+  } else if (local<cycle.vUntil) {
+    angle=360;
+    q=mix(0,cycle.heatV,(local-timing.powerStart)/cycle.timeV);
+    state=addHeatAtV(compressed,q);
+    segment='heatV';
+  } else if (local<cycle.heatUntil) {
+    angle=mix(360,cycle.endAngle,(local-cycle.vUntil)/cycle.timeP);
+    const v=mechanismAt(angle).v;
+    const t=cycle.corner.t*v/cycle.corner.v;
+    state={v,p:cycle.corner.p,t};
+    q=clamp(cycle.heatV+cp*(t-cycle.corner.t),cycle.heatV,heatTotal);
+    segment='heatP';
+  } else if (local<timing.exhaustStart) {
+    angle=mix(cycle.endAngle,540,(local-cycle.heatUntil)/(timing.exhaustStart-cycle.heatUntil));
+    state=adiabatic(cycle.heatingEnd,mechanismAt(angle).v);
+    q=heatTotal;
+    segment='expand';
+  } else if (local<timing.blowdownEnd) {
+    angle=540;
+    fraction=(local-timing.exhaustStart)/(timing.blowdownEnd-timing.exhaustStart);
+    const eased=fraction*fraction*(3-2*fraction);
+    state={v:1,p:mix(cycle.expanded.p,ambient.p,eased),t:mix(cycle.expanded.t,ambient.t,eased)};
+    q=heatTotal;
+    segment='blowdown';
+  } else {
+    angle=mix(540,720,(local-timing.blowdownEnd)/(timing.motionEnd-timing.blowdownEnd));
+    state={...ambient,v:mechanismAt(angle).v};
+    q=heatTotal;
+    segment='exhaust';
+  }
+  const stroke=segment==='intake' || segment==='compress' ? segment
+    : segment==='blowdown' || segment==='exhaust' ? 'exhaust' : 'power';
+  return {angle,state,segment,stroke,q,local};
+}
+
+function frameAt(time) {
+  const cycle=cycles[selectedIndex];
+  const local=clamp(Math.round(time*1e9)/1e9,0,duration);
+  return {index:selectedIndex,cycle,...cycleFrame(cycle,local)};
+}
+
+function setAttrs(element,attributes) {
+  for (const [key,value] of Object.entries(attributes)) element.setAttribute(key,String(value));
+}
+
+function svg(tag,attrs,text) {
+  const el=document.createElementNS(ns,tag);
+  setAttrs(el,attrs);
+  if (text) el.textContent=text;
+  return el;
+}
+
+const pAxisTop=Math.ceil(Math.max(...cycles.map(cycle=>cycle.heatingEnd.p))+.25);
+const plot={left:60,right:589,top:36,bottom:309,vMin:.055,vMax:1.04,pMin:0,pMax:pAxisTop};
+const inset={left:326,right:574,top:84,bottom:214,vMin:.088,vMax:.352,pMin:.9,pMax:pAxisTop};
+
+function projection(bounds) {
+  const x=v=>bounds.left+(v-bounds.vMin)*(bounds.right-bounds.left)/(bounds.vMax-bounds.vMin);
+  const y=p=>bounds.bottom-(p-bounds.pMin)*(bounds.bottom-bounds.top)/(bounds.pMax-bounds.pMin);
+  const point=state=>x(state.v).toFixed(2)+','+y(state.p).toFixed(2);
+  return {x,y,point};
+}
+
+function initGrid(grid, bounds, view, pressures, volumes, small=false) {
+  const attrs={stroke:'#dce7ef','stroke-width':small?.75:1};
+  for (const p of pressures) {
+    grid.append(svg('line',{x1:bounds.left,x2:bounds.right,y1:view.y(p),y2:view.y(p),...attrs}));
+    grid.append(svg('text',{x:bounds.left-8,y:view.y(p)+4,'text-anchor':'end',class:'tick'},String(p)));
+  }
+  for (const v of volumes) {
+    grid.append(svg('line',{x1:view.x(v),x2:view.x(v),y1:bounds.top,y2:bounds.bottom,...attrs}));
+    grid.append(svg('text',{x:view.x(v),y:bounds.bottom+(small?14:17),'text-anchor':'middle',class:'tick'},v.toFixed(2)));
+  }
+}
+
+function sample(cycle,boundaries) {
+  const result=[];
+  for (const [index,last] of boundaries.slice(1).entries()) {
+    const first=boundaries[index];
+    if (first===last) continue;
+    const count=Math.max(8,Math.ceil((last-first)*24));
+    for (let i=0;i<count;i++) {
+      const time=lerp(first,last,i/count);
+      result.push({time,state:cycleFrame(cycle,time).state});
+    }
+  }
+  const end=boundaries.at(-1);
+  result.push({time:end,state:cycleFrame(cycle,end).state});
+  return result;
+}
+
+const compressionSamples=sample(cycles[0],[timing.intakeEnd,timing.powerStart]);
+const branchSamples=cycles.map(cycle=>sample(cycle,[
+  timing.powerStart,cycle.vUntil,cycle.heatUntil,timing.exhaustStart,timing.blowdownEnd,
+]));
+
+function prepareTrace(samples,view) {
+  const points=samples.map(({time,state})=>({time,point:view.point(state)}));
+  return {points,full:points.map(s=>s.point).join(' ')};
+}
+
+function partialTrace(prepared,until,currentState,view) {
+  const points=[];
+  for (const s of prepared.points) {
+    if (s.time>=until) break;
+    points.push(s.point);
+  }
+  points.push(view.point(currentState));
+  return points.join(' ');
+}
+
+function makeChart({bounds,grid,shared,paths,markers,pointer,compact}) {
+  const view=projection(bounds);
+  const step=compact?2:1;
+  const pressureTicks=Array.from({length:Math.floor(bounds.pMax/step)+1},(_,i)=>i*step);
+  if (compact) pressureTicks.shift();
+  initGrid(grid,bounds,view,pressureTicks,compact?[.10,.22,.34]:[.10,.25,.50,.75,1],compact);
+  let gas=null;
+  if (!compact) {
+    gas=svg('line',{y1:view.y(ambient.p),y2:view.y(ambient.p),x1:view.x(vMin),x2:view.x(vMin),
+      stroke:'#7891a3','stroke-width':2,'stroke-dasharray':'5 3'});
+    shared.append(gas);
+  }
+  const compression=svg('polyline',{fill:'none',stroke:'#7891a3','stroke-width':compact?1.8:2.5,'stroke-dasharray':'5 3'});
+  shared.append(compression);
+  const compressedTag=compact?null:svg('text',{x:view.x(vMin)+11,y:view.y(compressed.p)+15,class:'chart-note'},'压缩止点');
+  if (compressedTag) markers.append(compressedTag);
+  const branches=cycles.map((cycle,i)=>{
+    const line=svg('polyline',{fill:'none',stroke:cycle.color,
+      'stroke-width':i===2?(compact?1.9:2.4):(compact?2.2:3),'stroke-linejoin':'round','stroke-linecap':'round'});
+    if (i===2) line.setAttribute('stroke-dasharray',compact?'5 3':'7 4');
+    paths.append(line);
+    const end=cycle.heatingEnd;
+    const marker=svg('circle',{cx:view.x(end.v),cy:view.y(end.p),r:compact?2.8:4,
+      fill:'white',stroke:cycle.color,'stroke-width':compact?1.4:1.7});
+    markers.append(marker);
+    return {line,marker,trace:prepareTrace(branchSamples[i],view)};
+  });
+  return {bounds,view,gas,compression,compressedTag,branches,pointer,compressionTrace:prepareTrace(compressionSamples,view)};
+}
+
+const charts=[
+  makeChart({bounds:plot,grid:get('pv-grid'),shared:get('shared-traces'),paths:get('cycle-traces'),
+    markers:get('pv-markers'),pointer:get('pv-pointer'),compact:false}),
+  makeChart({bounds:inset,grid:get('inset-grid'),shared:get('inset-shared'),paths:get('inset-traces'),
+    markers:get('inset-markers'),pointer:get('inset-pointer'),compact:true}),
+];
+
+function drawChart(frame) {
+  const showingCompleted=completions.size>(completions.has(frame.index)?1:0);
+  const gasEnd=frame.stroke==='intake'&&!showingCompleted ? frame.state.v : 1;
+  const compUntil=showingCompleted ? timing.powerStart : Math.min(frame.local,timing.powerStart);
+  const partialCompression=compUntil>=timing.intakeEnd && compUntil<timing.powerStart
+    ? cycleFrame(cycles[0],compUntil).state : null;
+  for (const {bounds,view,gas,compression,compressedTag,branches,pointer,compressionTrace} of charts) {
+    if (gas) gas.setAttribute('x2',String(view.x(gasEnd)));
+    const compPoints=partialCompression ? partialTrace(compressionTrace,compUntil,partialCompression,view)
+      : compUntil>=timing.powerStart ? compressionTrace.full : '';
+    compression.setAttribute('points',compPoints);
+    if (compressedTag) compressedTag.setAttribute('visibility',compUntil>=timing.powerStart?'visible':'hidden');
+    branches.forEach(({line,marker,trace},i)=>{
+      const current=i===frame.index;
+      const full=current?frame.local>=timing.blowdownEnd:completions.has(i);
+      const visibleHeatingEnd=current?frame.local>=cycles[i].heatUntil:full;
+      const points=full?trace.full:current&&frame.local>=timing.powerStart
+        ?partialTrace(trace,frame.local,frame.state,view):'';
+      line.setAttribute('points',points);
+      marker.setAttribute('visibility',visibleHeatingEnd?'visible':'hidden');
+    });
+    const {v,p}=frame.state;
+    const inBounds=v>=bounds.vMin&&v<=bounds.vMax&&p>=bounds.pMin&&p<=bounds.pMax;
+    setAttrs(pointer,{cx:view.x(v),cy:view.y(p),stroke:frame.cycle.color,visibility:inBounds?'visible':'hidden'});
+  }
+}
+
+const maxValveLift=30;
+function valveLift(active, fraction) {
+  if (!active || fraction <= 0 || fraction >= 1) return 0;
+  // Illustrative lift curve with a gradual descent and return to the seat.
+  return maxValveLift * Math.sin(Math.PI * fraction) ** 2;
+}
+
+function drawValve(name, title, active, fraction) {
+  const lift = valveLift(active, fraction);
+  const open = lift > .12;
+  const goingDown = fraction < .5;
+  const atPeak = Math.abs(fraction - .5) < .026;
+  const motion = get(name + '-motion');
+  setAttrs(motion, {
+    y1:goingDown ? 129 : 161,
+    y2:goingDown ? 161 : 129,
+    opacity:open && !atPeak ? 1 : 0,
+  });
+  get(name + '-valve').setAttribute('transform', 'translate(0 ' + lift.toFixed(3) + ')');
+  const flow = Math.min(lift / 9, 1);
+  get(name + '-passage').setAttribute('opacity', String(flow));
+  get(name + '-flow').setAttribute('opacity', String(flow));
+  get(name + '-trace').setAttribute('stroke-dashoffset', String(-72 * fraction));
+  const state = get(name + '-state');
+  const suffix = !open ? '关' : atPeak ? '最大升程' : goingDown ? '下移开启' : '上移关闭';
+  const label = title + ' · ' + suffix;
+  state.dataset.open = String(open);
+  if (state.textContent !== label) state.textContent = label;
+}
+
+const specks=Array.from({length:25},(_,i)=>{
+  const particle=svg('circle',{r:i%4===0?2:1.35,opacity:i%4===0?.42:.28});
+  get('gas-specks').append(particle);
+  const x=(i%5+.17+.66*((i*17+13)%53)/53)/5;
+  const y=(Math.floor(i/5)+.17+.66*((i*41+7)%67)/67)/5;
+  return {particle,x,y};
+});
+
+const maxGasTemperature=Math.max(...cycles.map(cycle=>cycle.heatingEnd.t));
+
+function renderEngine(frame) {
+  const m=mechanismAt(frame.angle);
+  for (const id of ['crank-arm','crank-light','rod','rod-light']) setAttrs(get(id),{x2:m.crankX,y2:m.crankY});
+  for (const id of ['rod','rod-light']) get(id).setAttribute('y1',String(m.wristY));
+  setAttrs(get('crank-pin'),{cx:m.crankX,cy:m.crankY});
+  get('piston').setAttribute('transform','translate(0 '+m.pistonTop+')');
+  const thermal=clamp((frame.state.t-ambient.t)/(maxGasTemperature-ambient.t),0,1);
+  const blue=[195,227,247], warm=[253,184,128], purple=[230,220,244], exhaust=[213,232,222];
+  const initial=frame.stroke==='power'?purple:frame.stroke==='exhaust'?exhaust:blue;
+  const final=frame.stroke==='power'?warm:frame.stroke==='exhaust'?warm:purple;
+  const shade=initial.map((value,i)=>Math.round(lerp(value,final[i],thermal))).join(',');
+  setAttrs(get('gas'),{y:cylinderHead,height:m.gasHeight,fill:'rgb('+shade+')'});
+  setAttrs(get('gas-mask'),{y:cylinderHead,height:m.gasHeight});
+  const dotColor=frame.stroke==='power'?'#a35a37':frame.stroke==='exhaust'?'#328f7c':'#548eb4';
+  for (const {particle,x,y} of specks) {
+    const drift=frame.segment==='intake'?.25*frame.local/timing.intakeEnd:0;
+    setAttrs(particle,{cx:231+128*x,cy:cylinderHead+m.gasHeight*(.08+.84*((y+drift)%1)),fill:dotColor});
+  }
+  const heatActive=frame.segment==='heatV'||frame.segment==='heatP';
+  get('warm-glow').setAttribute('opacity',String(heatActive?.25+.48*thermal:frame.segment==='expand'?.23*thermal:0));
+  drawValve('intake','进气门',frame.segment==='intake',frame.local/timing.intakeEnd);
+  drawValve('exhaust','排气门',frame.stroke==='exhaust',(frame.local-timing.exhaustStart)/(timing.motionEnd-timing.exhaustStart));
+
+  const nearMin=m.v<.104,nearMax=m.v>.994;
+  const down=frame.stroke==='intake'||frame.stroke==='power';
+  get('piston-direction').setAttribute('opacity',(!nearMin&&!nearMax&&frame.segment!=='heatV'&&frame.segment!=='blowdown')?'1':'0');
+  setAttrs(get('direction-line'),{y1:down?222:280,y2:down?280:222});
+  get('direction-label').textContent=down?'活塞下行':'活塞上行';
+  get('volume-datum').setAttribute('opacity',nearMin||nearMax?'1':'0');
+  get('datum-line').setAttribute('d','M198 '+m.pistonTop+'H225');
+  setAttrs(get('datum-label'),{y:m.pistonTop+4});
+  get('datum-label').textContent=nearMax?'V₁':'V₂';
+
+  get('angle').textContent=String(Math.round(frame.angle))+'°';
+  get('pressure').textContent=frame.state.p.toFixed(2);
+  get('volume').textContent=frame.state.v.toFixed(3);
+  get('heat').textContent=Math.round(frame.q).toString();
+}
+
+const strokeIds=['intake','compress','power','exhaust'];
+const strokeStarts=[0,timing.intakeEnd,timing.powerStart,timing.exhaustStart];
+const cycleButtons=[...document.querySelectorAll('.cycle-tab')];
+const strokeButtons=[...document.querySelectorAll('.stroke-tab')];
+let time=0,playing=false,raf=null,lastTick=null,lastKey='';
+
+const compareVolume=.30;
+const comparisonPressures=[cycles[0],cycles[2],cycles[1]].map(cycle=>adiabatic(cycle.heatingEnd,compareVolume).p.toFixed(2));
+const compareCue='在 V/V₁ = '+compareVolume.toFixed(2)+' 处，奥托、萨巴特、迪塞尔的膨胀压力分别为 '+comparisonPressures.join('、')+' MPa。';
+
+function updateExplanation(frame) {
+  const completed=time===duration;
+  const key=frame.cycle.id+':'+(completed?'completed:'+completions.size:frame.segment);
+  if (key===lastKey) return;
+  const end=Math.round(frame.cycle.endAngle-360);
+  const exhaustCue='同一条灰色线，排气向左走，进气向右走。';
+  const descriptions={
+    intake:['进气','进气门开启，活塞从上止点下行。缸内容积增大，图上的点沿 0.10 MPa 线向右移动。','180° 到达进气下止点，开始封闭压缩。'],
+    compress:['绝热压缩','两阀关闭，活塞上行，压力随容积减小而升高。','三种循环共用同一条绝热压缩曲线，满足 pVᵞ = 常数。360° 到达压缩上止点。'],
+    heatV:['压缩上止点 · 定容供热','活塞停在 360° 的压缩上止点，曲线在图上竖直上升。',frame.cycle.id==='dual'?'萨巴特循环先在此加入 '+frame.cycle.heatV+' kJ/kg，随后进入定压供热。':'奥托循环的 '+heatTotal+' kJ/kg 均在此加入。'],
+    heatP:['上止点附近 · 定压供热','从压缩上止点开始下行，供热阶段的压力保持不变，图上的点水平向右。',frame.cycle.id==='dual'?'再加 '+(heatTotal-frame.cycle.heatV)+' kJ/kg，约在上止点后 '+end+'° 结束供热。':'全部 '+heatTotal+' kJ/kg 约在上止点后 '+end+'° 加完。'],
+    expand:['供热结束 · 绝热膨胀','供热已经结束，两阀保持关闭，活塞继续下行做功，压力下降。','从供热终点到 540° 下止点，按 pVᵞ = 常数计算。'],
+    blowdown:['下止点 · 排气降压','排气门开始打开，教学模型在 540° 处以定容降压衔接排气。','彩色轨迹在下止点容积处降至共同的进排气压力。'],
+    exhaust:['排气','排气门开启，活塞上行排出废气，720° 回到换气上止点。',exhaustCue],
+    completed:completions.size===cycles.length
+      ? ['三个循环已画完','右上角可比较压缩上止点附近的竖线、横线和折线，以及紧随其后的绝热膨胀。',compareCue]
+      : [frame.cycle.title+' · 一个循环完成','已回到 720° 的换气上止点。本循环的轨迹已保留。','已完成 '+completions.size+' / '+cycles.length+' 个循环。可选另一循环，再点播放。'],
+  };
+  const [title,main,cue]=descriptions[completed?'completed':frame.segment];
+  get('description').style.setProperty('--tone',completed?'#172f46':frame.cycle.color);
+  get('phase').textContent=title;
+  get('explanation').textContent=main;
+  get('cue').textContent=cue;
+  lastKey=key;
+}
+
+function setTime(value) {
+  time=clamp(value,0,duration);
+  const frame=frameAt(time);
+  if (time===duration) completions.add(frame.index);
+  renderEngine(frame);
+  drawChart(frame);
+  updateExplanation(frame);
+  get('timeline').value=String(time);
+  get('time-readout').textContent=time.toFixed(1)+' / '+duration.toFixed(1)+' 秒';
+  const position=strokeIds.indexOf(frame.stroke);
+  get('previous').disabled=position===0;
+  get('next').disabled=position===strokeIds.length-1;
+  cycleButtons.forEach((button,i)=>{
+    const on=String(i===selectedIndex);
+    if (button.getAttribute('aria-pressed')!==on) button.setAttribute('aria-pressed',on);
+    button.dataset.completed=String(completions.has(i));
+  });
+  for (const button of strokeButtons) {
+    const on=String(button.dataset.stroke===frame.stroke);
+    if (button.getAttribute('aria-pressed')!==on) button.setAttribute('aria-pressed',on);
+  }
+}
+
+function updatePlay() {
+  get('play').textContent=playing?'暂停':time===duration?'再播放':'播放';
+}
+function pause() {
+  playing=false;
+  if (raf!==null) cancelAnimationFrame(raf);
+  raf=null;
+  lastTick=null;
+  updatePlay();
+}
+function tick(timestamp) {
+  if (!playing) return;
+  if (lastTick!==null) setTime(time+(timestamp-lastTick)/1000);
+  lastTick=timestamp;
+  if (time>=duration) pause();
+  else raf=requestAnimationFrame(tick);
+}
+function play() {
+  if (playing) return;
+  if (time===duration) setTime(0);
+  playing=true;
+  lastTick=null;
+  updatePlay();
+  raf=requestAnimationFrame(tick);
+}
+function seek(value) {
+  pause();
+  setTime(value);
+  updatePlay();
+}
+function selectCycle(index) {
+  selectedIndex=index;
+  get('return-link').href='动力机械热动力学_交互知识图谱.html#'+cycles[index].node;
+  seek(0);
+}
+function moveStroke(delta) {
+  const index=strokeIds.indexOf(frameAt(time).stroke)+delta;
+  if (index>=0 && index<strokeStarts.length) seek(strokeStarts[index]);
+}
+
+get('play').addEventListener('click',()=>playing?pause():play());
+get('restart').addEventListener('click',()=>{seek(0);play();});
+get('previous').addEventListener('click',()=>moveStroke(-1));
+get('next').addEventListener('click',()=>moveStroke(1));
+get('timeline').addEventListener('input',event=>seek(Number(event.currentTarget.value)));
+cycleButtons.forEach((button,i)=>button.addEventListener('click',()=>selectCycle(i)));
+strokeButtons.forEach((button,i)=>button.addEventListener('click',()=>seek(strokeStarts[i])));
+document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
+get('compression-target').textContent=String(compressionRatio);
+get('heat-target').textContent=String(heatTotal);
+const entry=cycles.findIndex(cycle=>cycle.node===location.hash.slice(1));
+selectCycle(Math.max(entry,0));
+</script>
+<script id="course-return-context">
+(function () {
+  const destination = document.getElementById('course-back');
+  const from = location.hash.slice(1);
+  const launchedFrom = ["1.1.1","1.1.2","1.1.3","1.1.4","1.1.5","1.1.6","1.1.7","1.1.8","1.2.1","1.2.2","1.2.3","1.2.4","1.2.5","1.2.6","1.2.7","1.2.8","1.3.1","1.3.2","1.3.3","10.1.1","10.1.2","10.2.1","10.2.2","10.2.3","10.2.4","10.2.5","11.1.1","11.1.2","11.1.3","11.1.4","11.1.5","11.1.6","11.1.7","11.2.1","11.2.2","11.2.3","11.2.4","11.2.5","11.2.6","11.2.7","11.3.1","11.3.2","11.3.3","11.3.4","11.3.5","11.3.6","11.3.7","11.4.1","11.4.2","11.4.3","11.4.4","11.4.5","11.4.6","11.4.7","11.5.1","11.5.2","11.5.3","11.5.4","11.5.5","11.5.6","11.5.7","11.6.1","11.6.2","11.6.3","11.6.4","11.6.5","11.6.6","11.6.7","11.7.1","11.7.2","11.7.3","11.7.4","11.7.5","11.7.6","11.7.7","2.1.1","2.1.2","2.1.3","2.1.4","2.1.5","2.1.6","2.1.7","2.1.9","2.2.1","2.2.2","2.2.3","2.2.4","2.2.5","2.2.6","2.2.8","2.2.9","2.3.1","2.3.10","2.3.2","2.3.3","2.3.4","2.3.5","2.3.6","2.3.7","2.3.9","3.1.1","3.1.10","3.1.11","3.1.12","3.1.13","3.1.14","3.1.15","3.1.16","3.1.17","3.1.18","3.1.19","3.1.2","3.1.20","3.1.3","3.1.4","3.1.5","3.1.6","3.1.7","3.1.8","3.1.9","3.2.1","3.2.10","3.2.11","3.2.2","3.2.3","3.2.4","3.2.5","3.2.6","3.2.7","3.2.8","3.2.9","3.3.1","3.3.2","3.3.3","3.3.4","3.3.5","3.3.6","3.3.9","4.1.1","4.1.2","4.1.3","4.1.4","4.1.5","4.1.6","4.1.8","4.2.1","4.2.10","4.2.2","4.2.3","4.2.4","4.2.5","4.2.6","4.2.7","4.2.8","4.2.9","4.3.1","4.3.2","4.3.3","4.3.4","4.3.5","4.4.1","4.4.10","4.4.11","4.4.12","4.4.13","4.4.14","4.4.15","4.4.16","4.4.17","4.4.18","4.4.19","4.4.2","4.4.3","4.4.4","4.4.5","4.4.6","4.4.7","4.4.8","4.4.9","5.1.1","5.1.2","5.1.3","5.1.4","5.2.1","5.2.2","5.2.3","5.2.4","5.2.6","5.3.1","5.4.1","5.4.2","5.4.3","5.4.4","6.1.1","6.1.2","6.1.3","6.1.4","6.1.5","6.1.6","6.2.1","6.2.2","6.3.1","6.3.2","6.3.3","6.4.1","6.4.2","7.1.1","7.1.2","7.1.3","7.1.4","7.1.5","7.1.6","7.1.7","7.1.8","7.2.1","7.2.2","8.1.1","8.1.2","8.1.3","8.1.4","8.1.5","8.1.6","8.1.7","8.2.1","8.2.2","8.2.3","8.2.4","8.2.5","9.1.1","9.1.2","9.2.1","9.2.2","9.2.3","9.2.4","9.3.1","9.3.2","9.3.5","9.3.6","P1.1","P2.1","P2.2","P3.1","P3.2","P4.1","P4.2","P5.1","P5.2","P6.1","P6.2","P7.1","P7.2","P7.3","P7.4","P7.5","P7.6","P8.1","P8.2","P8.3","P8.4","P8.5","P8.6"].includes(from);
+  const prior = document.querySelector('#return, #return-link, .cover .return, .mast a, .masthead a, .crumb .standalone-nav, .top .standalone-nav');
+  function sync() {
+    if (launchedFrom) destination.href = '动力机械热动力学_交互知识图谱.html#' + from;
+    else if (prior && prior.getAttribute('href')?.startsWith('动力机械热动力学_交互知识图谱.html#')) destination.href = prior.getAttribute('href');
+  }
+  sync();
+  destination.addEventListener('focus',sync);
+  destination.addEventListener('click',sync);
+})();
+</script>
+<dialog id="course-qa-dialog" aria-label="图谱问答"><button class="qa-dialog-close" type="button" id="course-qa-close" aria-label="关闭图谱问答">关闭</button></dialog>
+<script id="course-qa-panel">
+(() => {
+  const trigger=document.getElementById('course-qa-entry');
+  const dialog=document.getElementById('course-qa-dialog');
+  if(!trigger||typeof dialog?.showModal!=='function') return;
+  const close=document.getElementById('course-qa-close');
+  let frame=null;
+  function currentPoint() {
+    const pattern=/^(?:P\d+\.\d+|\d+\.\d+\.\d+)$/i;
+    const address=location.hash.slice(1);
+    if(pattern.test(address)) return address;
+    const back=document.getElementById('course-back')?.getAttribute('href')||'';
+    const fallback=back.split('#')[1];
+    if(pattern.test(fallback||'')) return fallback;
+    const panel=document.getElementById('reading-panel');
+    const label=panel&&!panel.hidden?panel.querySelector('.kicker')?.textContent?.split(' · ')[0]:'';
+    return pattern.test(label||'')?label:'';
+  }
+  trigger.addEventListener('click',e=>{
+    if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey) return;
+    e.preventDefault();
+    const point=currentPoint();
+    if(!frame) {
+      frame=document.createElement('iframe');
+      frame.title='动力机械热动力学图谱问答';
+      frame.src=trigger.getAttribute('href')+(point?'?point='+encodeURIComponent(point):'');
+      dialog.append(frame);
+    } else frame.contentWindow?.postMessage({type:'course:qa-context',id:point},'*');
+    if(!dialog.open) dialog.showModal();
+  });
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>trigger.focus());
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog) return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();
+  });
+  window.addEventListener('message',e=>{
+    if(dialog.open&&frame&&e.source===frame.contentWindow&&e.data?.type==='course:qa-close') dialog.close();
+  });
+})();
+</script>
+
+</body>
+</html>

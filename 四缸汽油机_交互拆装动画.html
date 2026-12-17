@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>直列四缸汽油机 · 交互拆装实验</title>
+<style>
+:root{color-scheme:dark;--bg:#080e17;--plate:#101a28;--line:#24364a;--text:#edf5ff;--muted:#a2b6cb;--cyan:#76e6df;--amber:#ffd198;--sans:"Microsoft YaHei UI","Noto Sans SC",system-ui,sans-serif;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -15%,#162c40 0,transparent 46%),var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}button,a,input{font:inherit}a{color:var(--cyan);text-underline-offset:4px}button{cursor:pointer;background:#132235;border:1px solid #31465e;border-radius:8px;color:var(--text);padding:8px 12px;line-height:1.35}button:hover:not(:disabled){border-color:var(--cyan);background:#1a3543}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button:disabled{opacity:.42;cursor:not-allowed}button[aria-pressed="true"]{color:var(--cyan);border-color:#499c9d;background:#183641}button.primary{background:var(--cyan);border-color:var(--cyan);color:#082429;font-weight:750}button.primary:hover:not(:disabled){background:#b0fff5;color:#082429}button.ghost{background:transparent}small{font-size:12px}.mono{font-family:var(--mono);letter-spacing:.09em;font-size:11px;color:#9cb6ce}[hidden]{display:none!important}
+.page{width:min(1510px,calc(100% - 56px));margin:0 auto;padding-bottom:24px}.course{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);min-height:53px}.course strong{font-size:13px;letter-spacing:.05em}.course a{font-size:12px;text-decoration:none;color:var(--muted)}.course a:hover{text-decoration:underline}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:20px 0 17px}.kicker{color:var(--cyan);letter-spacing:.13em;font-weight:720;font-size:11px}.intro h1{font-size:clamp(25px,3vw,40px);letter-spacing:.02em;margin:4px 0 5px;line-height:1.2}.intro p{color:var(--muted);margin:0;font-size:13px;line-height:1.6}.tags{display:flex;gap:7px;flex-wrap:wrap;justify-content:end}.tag{border:1px solid var(--line);border-radius:40px;padding:5px 9px;font-size:11px;color:var(--muted);white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(303px,345px);gap:14px;align-items:start}
+.viewport,.side,.rack{border:1px solid var(--line);background:var(--plate);border-radius:14px;overflow:hidden}.viewport{min-width:0}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#111d2b}.buttons{display:flex;gap:5px;flex-wrap:wrap}.toolbar button,.rack button{font-size:12px;padding:6px 9px}.stage{position:relative;height:clamp(400px,58vh,660px);background:radial-gradient(ellipse at 54% 40%,#20394c 0%,#101e2d 54%,#090f19 100%);isolation:isolate}.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.stage canvas.orbit{cursor:grabbing}.stage canvas.part:hover{cursor:grab}.stage canvas.moving{cursor:grabbing}.stage-info{position:absolute;left:14px;top:13px;pointer-events:none;display:flex;gap:7px;align-items:center}.live-dot{width:6px;height:6px;background:var(--cyan);border-radius:50%;box-shadow:0 0 10px var(--cyan)}.stage-tip{position:absolute;bottom:10px;left:12px;color:#c3d3e4;padding:6px 8px;background:#0b1320e0;border:1px solid #314354;border-radius:6px;font-size:11px;pointer-events:none;max-width:calc(100% - 24px)}.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.marker{position:absolute;top:0;left:0;pointer-events:none;transform:translate(-50%,-50%);font:700 11px var(--mono);color:#e2fbff;border:1px solid #77adbb;background:#101d29dc;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}.marker.hot{color:#191111;background:var(--amber);border-color:#fff0da;box-shadow:0 0 16px #ffd19899}.model-error{position:absolute;top:35%;left:8%;right:8%;max-width:450px;margin:auto;background:#192a39;padding:20px;border:1px solid #527389;border-radius:10px;text-align:center}.motion-controls{display:flex;align-items:center;gap:9px;margin:0;padding:8px 12px;background:#102233;border-top:1px solid #355368;flex-wrap:wrap}.motion-controls label{min-width:160px;flex:1;display:flex;align-items:center;gap:8px}.motion-controls input{accent-color:var(--cyan);width:100%;min-width:90px}.motion-controls button{font-size:12px;padding:6px 10px}.motion-controls output{font:12px var(--mono);min-width:49px}.fireline{display:flex;gap:4px}.fireline span{border:1px solid #3b526b;color:#b8cbe0;padding:4px 7px;border-radius:5px;font:12px var(--mono);white-space:nowrap}.fireline .hot{border-color:var(--amber);color:#221815;background:var(--amber)}
+.side{min-height:470px;display:flex;flex-direction:column}.side-top{padding:13px 14px 11px;border-bottom:1px solid var(--line);background:#122132}.side-topline{display:flex;justify-content:space-between;gap:8px;align-items:center}.side h2,.rack h2{font-size:15px;margin:0}.count{background:#1d3549;border-radius:20px;padding:4px 8px;color:var(--cyan);font:11px var(--mono);white-space:nowrap}.progress{height:3px;border-radius:3px;background:#283d50;margin-top:10px;overflow:hidden}.progress span{display:block;width:0;height:100%;background:var(--cyan);transition:width .3s}.guide{padding:11px 14px;border-bottom:1px solid var(--line)}.guide p{margin:6px 0 7px;line-height:1.52;color:var(--muted);font-size:12px;min-height:35px}.guide b{color:var(--text)}.guide button{font-size:12px}.part-card{padding:12px 14px 10px;min-height:228px}.part-id{color:var(--cyan);font:10px var(--mono);letter-spacing:.12em}.part-card h3{font-size:22px;line-height:1.3;margin:3px 0 9px}.part-card dl{display:grid;grid-template-columns:2.5em 1fr;gap:6px 9px;margin:0;font-size:12px;line-height:1.52}.part-card dt{color:#9eb8d2}.part-card dd{margin:0}.part-card nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 0;font-size:11px}.part-card nav a{white-space:nowrap}.actions{margin-top:auto;padding:10px 14px 12px;border-top:1px solid var(--line);background:#121f30}.actions .buttons button:first-child{flex:1}.actions p{color:var(--amber);min-height:20px;font-size:11px;line-height:1.45;margin:7px 0 0}.rack{margin-top:13px;padding:11px 13px 12px}.rack-head{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap}.rack-head span{font-size:11px;color:var(--muted)}.rack-list{display:flex;gap:5px;flex-wrap:wrap}.rack-list button.out{border-style:dashed;border-color:#937e65;color:var(--amber);background:#2a2526;touch-action:none}.rack-list button[aria-pressed="true"]{border-color:#76e6df;background:#183641;color:var(--cyan)}.rack-list button.base{border-style:dotted}.rack .tray{margin-top:8px;color:#a9bdd2;font-size:11px;min-height:16px}.footer{margin:10px 2px 0;color:#9db0c4;font-size:11px;line-height:1.65}
+@media(max-width:1000px){.page{width:calc(100% - 32px)}.layout{grid-template-columns:minmax(0,1fr) 300px}.stage{height:465px}.intro{padding-block:16px}.side{min-height:0}}@media(max-width:755px){.page{width:calc(100% - 22px)}.layout{grid-template-columns:1fr;gap:10px}.stage{height:clamp(335px,57svh,495px)}.intro{align-items:start;flex-direction:column;gap:8px}.tags{justify-content:start}.side{min-height:0}.part-card{min-height:0}.rack{margin-top:10px}.toolbar{padding:7px}.toolbar button{padding:5px 7px}.stage-info{top:9px;left:9px}.motion-controls{font-size:11px}.course strong{font-size:11px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+<style id="course-edition-style">/* 课程页面共用的字体、颜色、导航和阅读层级。图中的颜色与线型由各物理模型定义。 */
+:root {
+  --course-font: "Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  --course-ink: #132e40;
+  --course-muted: #465f70;
+  --course-navy: #0c2839;
+  --course-teal: #076963;
+  --course-line: #c8d9df;
+  --course-paper: #f1f5f6;
+  --course-width: 1460px;
+  --course-pad: clamp(16px,3vw,44px);
+}
+.course-page { margin:0; padding:0; max-width:none; font:400 1rem/1.6 var(--course-font); -webkit-text-size-adjust:100%; font-variant-numeric:tabular-nums; }
+.course-page *, .course-page *::before, .course-page *::after { box-sizing:border-box; }
+.course-page [hidden] { display:none !important; }
+.course-page a { text-underline-offset:.18em; text-decoration-thickness:.085em; }
+.course-page :where(button, input, select, summary) { font-family:inherit; }
+.course-page :where(button:not(:disabled),select,summary) { cursor:pointer; }
+.course-page :where(a,button,input,select,summary,[tabindex]):focus-visible {
+  outline:3px solid #128a9a; outline-offset:3px; box-shadow:0 0 0 2px #fff;
+}
+.course-page :where(h1,h2,h3,h4,p,figcaption) { overflow-wrap:break-word; }
+.course-page :where(h1,h2,h3,h4) { text-wrap:pretty; }
+.course-page :where(input[type=range]) { accent-color:#0d837c; }
+.course-page .course-nav { background:var(--course-navy); color:#eff7f8; border-bottom:1px solid #325362; position:relative; z-index:2; }
+.course-nav-inner { width:min(100%,var(--course-width)); margin:auto; padding:0 var(--course-pad); min-height:53px; display:flex; align-items:stretch; gap:18px; justify-content:space-between; }
+.course-nav .course-brand, .course-nav .course-links a { display:inline-flex; align-items:center; color:#e3eef2; text-decoration:none; line-height:1.35; white-space:nowrap; }
+.course-nav .course-brand { gap:12px; font-size:1.03rem; font-weight:720; letter-spacing:.05em; }
+.course-mark { width:26px; height:23px; display:inline-flex; gap:3px; align-items:center; border-bottom:2px solid #78d4c8; }
+.course-mark i { width:4px; height:10px; background:#78d4c8; border-radius:1px; }
+.course-mark i:nth-child(2) { height:16px; } .course-mark i:nth-child(3) { height:12px; } .course-mark i:last-child { height:7px; }
+.course-nav .course-links { display:flex; align-items:stretch; gap:clamp(12px,2.1vw,30px); }
+.course-nav .course-links a { position:relative; padding:10px 1px; font-size:.88rem; }
+.course-nav .course-links a:hover, .course-nav .course-links a[aria-current] { color:#9ce2d8; }
+.course-nav .course-links a[aria-current]::after { content:""; position:absolute; inset:auto 1px 0; height:3px; background:#8cdace; }
+.course-nav .course-links .course-back { border-left:1px solid #48616e; align-self:center; padding:2px 0 2px 15px; }
+.course-skip { position:absolute; z-index:10; top:4px; left:8px; transform:translateY(-180%); padding:8px 14px; background:white; border-radius:4px; color:#073f57; }
+.course-skip:focus { transform:none; }
+.course-page main:focus { outline:0; }
+.course-page :where(h1,.hero h1,.intro h1,.top h1,.cover h1) { line-height:1.22; }
+.course-page.course-lesson, .course-page.course-index, .course-page.course-detail { background:var(--course-paper); }
+.course-page .course-context { margin:0 0 7px; display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; color:#326b70; font-size:.84rem; line-height:1.45; font-weight:680; letter-spacing:.03em; }
+.course-context span+span { border-left:1px solid #acc6c9; padding-left:14px; }
+.course-page .course-task { background:#f6fbfa; color:#183d43; border:1px solid #bad6d1; border-left:4px solid #238878; border-radius:8px; padding:11px 16px; display:flex; align-items:start; flex-wrap:wrap; gap:6px 20px; margin:0 0 15px; font-size:.94rem; line-height:1.65; }
+.course-task > p { flex:1 1 480px; margin:0; }
+.course-task b { color:#0b645a; font-size:.86rem; margin-right:.8em; }
+.course-task > details { flex:0 1 auto; margin:0; background:transparent; border:none; padding:0; }
+.course-task > details[open] { flex-basis:100%; }
+.course-task summary { color:#0b665d; font-weight:650; padding:0 3px; }
+.course-task details p { color:#234953; margin:.4em 0 .1em; padding-left:1em; border-left:2px solid #9cbeb9; }
+.course-lesson > .masthead, .course-lesson > .mast, .course-paper > header.top, .course-assembly .page > .course,
+.course-flame .cover .return, .course-detail .toolbar > a[href="index.html"] { display:none; }
+.course-page.course-lesson :is(main.wrap,main.shell,main.page), .course-flame .cover>.wrap {
+  width:min(100%,var(--course-width)); margin:0 auto; padding-left:var(--course-pad); padding-right:var(--course-pad);
+}
+.course-page.course-lesson :is(main.wrap,main.shell,main.page) { padding-top:0; padding-bottom:30px; }
+.course-page.course-lesson :is(.intro,.shell>.top,.cover>.wrap) { background:transparent; color:var(--course-ink); border:none; padding-top:21px; padding-bottom:13px; margin:0; min-height:0; }
+.course-page.course-lesson .cover { background:transparent; border:0; }
+.course-page.course-lesson :is(.intro h1,.shell>.top h1,.cover h1) {
+  color:var(--course-ink); font-size:clamp(1.65rem,2.8vw,2.45rem); font-weight:740; line-height:1.23; letter-spacing:.015em; margin:3px 0 5px;
+}
+.course-page.course-lesson :is(.intro p,.shell>.top p,.cover .wrap>div>p:last-child) { color:var(--course-muted); font-size:1rem; line-height:1.65; max-width:85ch; }
+.course-page.course-lesson .shell>.top { margin:0; }
+.course-page.course-lesson .intro .tag, .course-page.course-lesson .intro .ideal { background:#e3efed; border:1px solid #bfd4d0; color:#1a5e57; }
+.course-page.course-shell,.course-page.course-assembly,.course-page.course-flame { color-scheme:light; }
+.course-shell .shell>.grid, .course-shell .shell>.panel, .course-assembly .layout, .course-assembly .rack,
+.course-flame main.wrap>:is(.lesson,.controls,.layout,.measurements,.conclusion) { color-scheme:dark; }
+.course-flame .preset-line, .course-flame .buttons { color:var(--ink); }
+.course-shell .shell>.about { color:#38576a; }
+.course-shell .shell>.about a { color:#075e75; }
+.course-lesson :where(.playbar,.panel,.box,.viewport,.rack,.lesson,.controls) { border-radius:10px; }
+.course-lesson :where(.panel h2,.box h2,.head h2,.box-head h2) { font-size:1.14rem; line-height:1.4; }
+.course-lesson :where(.cue p,.phase-info p,.about,.readouts,.controls label,.panel-head p,.box-head p,.metrics small,.stats small) { font-size:.875rem; }
+.course-lesson :where(.actions button,.playbar button,.toolbar button,.controls button,.segments button,.tabs button) { min-height:34px; font-size:.875rem; }
+.course-lesson :where(.panel,.box,.stage,.panes,.controls,.about,.layout,.actions,.top,.chart,.grid>*) { min-width:0; }
+.course-lesson :where(.tableBox,.formula-expression) { overflow-x:auto; }
+.course-lesson :where(.tableBox table) { font-size:.9rem; }
+.course-lesson .tableBox :where(th,td) { padding:.5em .65em; }
+/* 保留可旋转的深色图场。课程入口与全站共用同一字级。 */
+.course-atlas { background:#091925; }
+.course-atlas>.hero { background:linear-gradient(110deg,#0c2839,#103747); border-bottom-color:#305163; padding:20px 0 16px; }
+.course-atlas .wrap { width:min(100%,var(--course-width)); padding-left:var(--course-pad); padding-right:var(--course-pad); }
+.course-atlas .hero h1 { font:740 clamp(1.8rem,3vw,2.65rem)/1.24 var(--course-font); color:#f2f8f8; -webkit-text-fill-color:currentColor; background:none; letter-spacing:.02em; }
+.course-atlas .hero .kicker,.course-detail .hero .course { color:#8fd8ca; font-size:.85rem; letter-spacing:.08em; font-weight:680; }
+.course-atlas .hero .intro { font-size:1rem; line-height:1.6; color:#c9dce4; }
+.course-atlas .counters span { font-size:.85rem; }
+.course-atlas .learning-entry { gap:12px; margin:14px 0; }
+.course-atlas .learning-entry article { padding:12px 14px; background:#143241; border-color:#345666; border-radius:8px; }
+.course-atlas .learning-entry b { color:#f0f7f8; font-size:1rem; }
+.course-atlas .learning-entry p,.course-atlas .learning-entry a,.course-atlas .filters label,.course-atlas .map-controls button { font-size:.87rem; }
+.course-atlas .learning-entry p { color:#c3d5de; }
+.course-atlas .learning-entry a { color:#9de0d5; }
+.course-atlas .filters { gap:8px; grid-template-columns:minmax(150px,1.35fr) repeat(5,minmax(100px,1fr)) auto; }
+.course-atlas .filters :is(select,input),.course-atlas .filters button { min-height:36px; font-size:.87rem; }
+.course-atlas .hint,.course-atlas .panel :where(p,li),.course-atlas .foot { font-size:.87rem; }
+.course-detail .hero { background:linear-gradient(110deg,#0c2839,#103747); padding:18px var(--course-pad) 16px; }
+.course-detail .hero h1 { font-size:clamp(1.8rem,3vw,2.4rem); letter-spacing:.015em; }
+.course-detail .hero p:not(.course) { font-size:1rem; }
+.course-detail .facts li,.course-detail .toolbar :is(a,button,input),.course-detail .fusion-path button { font-size:.875rem; }
+.course-detail .toolbar :is(a,button,input) { min-height:34px; }
+.course-detail .surface { border-color:#cfdee3; border-radius:10px; }
+.course-detail .knowledge-body { color:var(--course-ink); font-size:1rem; line-height:1.75; }
+.course-detail .knowledge-body :where(p,li),.course-detail .lecture-explain p,.course-detail .lecture-guide { font-size:1rem; line-height:1.75; }
+.course-detail .knowledge-body :is(h3,.lecture-explain h3,.lecture-visual h3) { font-size:1.08rem; color:#173c4e; line-height:1.4; }
+.course-detail .knowledge-body :is(h4,.formula h4) { font-size:.98rem; line-height:1.45; }
+.course-detail .lecture-visual .figure-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
+.course-detail .lecture-visual :is(figcaption,.source-line), .course-detail .knowledge-body .lecture-sources li { font-size:.86rem; line-height:1.55; }
+.course-detail .lecture-visual figure { border:1px solid var(--course-line); padding:10px; background:#fff; }
+.course-detail .lecture-explain,.course-detail .fusion-path { border-color:var(--course-line); background:#f3f8fa; }
+.course-detail .knowledge-formulas .formula { background:#f8fafb; border-color:var(--course-line); }
+.course-detail .lecture-guide { background:#eaf5f2; border-left-color:#208579; }
+.course-detail .lecture-guide b { display:block; color:var(--course-teal); font-size:.85rem; }
+.course-detail .point-check { margin:12px 0 16px; padding:12px 15px; border:1px solid #cadbd5; background:#f7fbf9; border-radius:8px; }
+.course-detail .point-check h3,.course-detail .point-check p { margin:0 0 .3em; }
+.course-detail .point-check summary { color:#09675c; font-size:.93rem; font-weight:670; }
+.course-detail .point-check details p { margin:.4em 0 0; }
+.course-detail .knowledge-figure,.course-detail .formula,.course-detail .lecture-explain { border-radius:8px; }
+.course-detail .figure-dialog .figure-viewport img { height:auto; }
+html[data-graph-embed]:not([data-graph-embed=""]) :is(.course-nav,.course-skip,.course-task,.course-context) { display:none; }
+html[data-graph-embed]:not([data-graph-embed=""]) .course-page.course-lesson :is(main.shell,main.wrap) { width:100%; padding:8px; }
+html[data-graph-embed]:not([data-graph-embed=""]) .course-page.course-lesson :is(.intro,.shell>.top) { padding:4px 0 8px; }
+/* 讲义索引与知识点阅读面板使用同一种纸面与行距。 */
+.course-index { color:var(--course-ink); color-scheme:light; }
+.catalog-hero { background:#edf4f4; border-bottom:1px solid var(--course-line); }
+.catalog-hero>div,.catalog-layout { max-width:var(--course-width); margin:auto; padding-inline:var(--course-pad); }
+.catalog-hero>div { padding-block:22px 18px; }
+.catalog-hero h1 { font-size:clamp(1.8rem,3vw,2.45rem); line-height:1.25; margin:0 0 4px; color:var(--course-ink); }
+.catalog-hero p { margin:0; color:var(--course-muted); }
+.catalog-layout { display:grid; grid-template-columns:200px minmax(0,1fr); align-items:start; gap:clamp(17px,2.6vw,38px); padding-block:18px 45px; }
+.catalog-topics { position:sticky; top:14px; background:#fff; border:1px solid var(--course-line); border-radius:9px; padding:10px 12px; }
+.catalog-topics h2 { font-size:1rem; margin:0 0 6px; }
+.catalog-topics a { color:#28495b; padding:5px 3px; display:flex; justify-content:space-between; gap:7px; font-size:.9rem; border-top:1px solid #e5edef; text-decoration:none; }
+.catalog-topics a:hover,.catalog-topics a:focus-visible { color:var(--course-teal); text-decoration:underline; }
+.catalog-topics small { color:#536e78; font-size:.79rem; }
+.catalog-content { min-width:0; }
+.catalog-tools { display:flex; align-items:end; flex-wrap:wrap; gap:8px 12px; }
+.catalog-tools label { flex:1 1 260px; font-size:.87rem; color:var(--course-muted); font-weight:650; }
+.catalog-tools input { display:block; width:100%; margin-top:3px; height:41px; padding:7px 12px; color:var(--course-ink); border:1px solid #9db5be; border-radius:6px; background:#fff; font:inherit; font-size:1rem; }
+.catalog-tools button { min-height:41px; padding:6px 14px; border:1px solid #a3bac1; border-radius:6px; background:#fff; color:#195666; font-size:.93rem; }
+.catalog-tools button:disabled { opacity:.55; cursor:default; }
+.catalog-count { margin:5px 0 16px; color:var(--course-muted); font-size:.88rem; }
+.catalog-group { margin-bottom:22px; scroll-margin-block:16px; }
+.catalog-group h2 { margin:0; padding-bottom:6px; border-bottom:2px solid #aec9cb; color:var(--course-ink); font-size:1.17rem; }
+.catalog-group h2 small { color:#54707a; font-size:.78rem; font-weight:500; margin-left:.65em; }
+.catalog-group ul { margin:0; padding:0; list-style:none; display:grid; gap:0 18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr)); }
+.catalog-group li { border-bottom:1px solid #cedde2; min-width:0; padding:9px 0; }
+.catalog-group li a { display:block; color:#10586b; text-decoration:none; overflow-wrap:anywhere; }
+.catalog-group li a:hover b { text-decoration:underline; }
+.catalog-group b { font-size:1rem; color:#173a4d; }
+.catalog-group li span,.catalog-group li small { display:block; color:#486471; font-size:.82rem; line-height:1.55; }
+.catalog-group li small { color:#526a74; margin-top:2px; }
+@media(max-width:1100px) { .course-atlas .filters { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:800px) {
+  .catalog-layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .catalog-topics { position:static; }
+  .catalog-topics div { display:flex; flex-wrap:wrap; gap:2px 14px; }
+  .catalog-topics a { border-top:0; font-size:.86rem; }
+  .course-page .course-context { margin-bottom:4px; }
+}
+@media(max-width:620px) {
+  .course-nav-inner { flex-wrap:wrap; gap:0 12px; padding-top:7px; }
+  .course-brand { min-height:33px; }
+  .course-nav .course-links { flex:1 1 100%; justify-content:flex-start; gap:20px; flex-wrap:wrap; }
+  .course-nav .course-links a { padding:7px 0; min-height:33px; }
+  .course-nav .course-links .course-back { padding-left:10px; margin-left:auto; }
+  .course-atlas .learning-entry { grid-template-columns:1fr; gap:7px; }
+  .course-atlas .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .course-page .course-task { display:block; padding:9px 12px; }
+  .course-task>details { margin-top:3px; }
+  .course-detail .lecture-explain,.course-detail .lecture-visual figure { padding:8px; }
+  .course-detail .lecture-visual .figure-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .course-page *, .course-page *::before, .course-page *::after { scroll-behavior:auto !important; transition-duration:0s !important; }
+}
+@media print {
+  .course-page :is(.course-nav,.course-skip,.catalog-topics,.catalog-tools,.catalog-count) { display:none; }
+  .course-index,.course-detail,.course-page .catalog-hero { color:black; background:#fff; }
+  .catalog-layout { display:block; }
+  .catalog-group li,.course-page figure,.course-page .formula,.course-page .course-task { break-inside:avoid; }
+}
+
+.course-detail .figure-reading { display:block; margin-top:3px; color:var(--course-muted); font-weight:400; }
+
+/* 仅在学生主动提问时加载问答页，关闭后保留本页对话。 */
+.course-page .course-links #course-qa-entry { color:#a0ebdb; font-weight:700; }
+.course-page #course-qa-dialog {
+  color-scheme:light; position:fixed; inset:0; margin:auto max(12px,3vw) auto auto;
+  padding:0; width:min(695px,calc(100vw - 28px)); max-width:none; height:min(760px,87vh);
+  height:min(760px,87dvh); max-height:none; overflow:hidden; color:#173b49;
+  background:#f2f7f6; border:1px solid #9bb8b9; border-radius:13px; box-shadow:0 18px 70px #082a3c40;
+}
+.course-page #course-qa-dialog:not([open]) { display:none; }
+.course-page #course-qa-dialog::backdrop { background:#071d3180; }
+#course-qa-dialog iframe { display:block; width:100%; height:100%; border:0; background:#f2f7f6; }
+.course-page .qa-dialog-close { position:absolute; z-index:1; top:12px; right:12px; font:600 .89rem/1.5 var(--course-font); padding:5px 12px; color:#235454; background:white; border:1px solid #a7c3bf; border-radius:6px; cursor:pointer; }
+@media(max-width:620px) {
+  .course-nav .course-links { column-gap:clamp(8px,3vw,17px); }
+  .course-page #course-qa-dialog { width:calc(100vw - 12px); height:94vh; height:94dvh; margin:auto; border-radius:9px; }
+  .course-page .qa-dialog-close { top:8px; right:8px; }
+}
+
+/* 问答内按原编号打开同一讲义，保留公式、图解与实验入口。 */
+.qa-lecture-view .course-detail > :not(main):not(dialog) { display:none !important; }
+.qa-lecture-view #course-main { display:block; width:100%; max-width:none; margin:0; padding:0; }
+.qa-lecture-view #chapters,.qa-lecture-view #workspace,.qa-lecture-view #detail { display:none; }
+.qa-lecture-view #course-main .center { display:block; width:100%; }
+.qa-lecture-view #reading-panel { padding:clamp(9px,3vw,20px); margin:0; border:0; border-radius:0; box-shadow:none; }
+</style>
+</head>
+<body class="course-page course-lesson course-assembly"><a class="course-skip" href="#course-main">跳到主要内容</a><nav class="course-nav" aria-label="课程导航"><div class="course-nav-inner"><a class="course-brand" href="index.html"><span class="course-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>动力机械热动力学</a><div class="course-links"><a href="index.html">三维图谱</a><a href="图文讲义索引.html" aria-current="location">图文讲义</a><a href="图文讲义索引.html#theme-P">工程实践</a><a href="图谱问答.html" id="course-qa-entry" aria-haspopup="dialog">图谱问答</a><a class="course-back" id="course-back" href="动力机械热动力学_交互知识图谱.html#1.3.1">返回知识点</a></div></div></nav><main id="course-main" tabindex="-1" class="page">
+  <div class="course"><strong>动力机械热动力学　/　01 动力机械认知与基本结构</strong><a id="return" href="动力机械热动力学_交互知识图谱.html#1.3.1">返回知识图谱 ↗</a></div>
+  <header class="intro"><div><div class="course-context"><span>主题 1　/　认知与能量路径</span><span>交互拆装</span></div><h1>直列四缸汽油机拆装</h1><p>沿拆装顺序找出零件，再切到运动剖视，观察曲轴、活塞和气门怎样配合。</p></div><div class="tags"><span class="tag">直列四缸</span><span class="tag">双顶置凸轮轴 · 16 气门</span><span class="tag">链条正时</span></div></header><section class="course-task" aria-label="本页学习任务"><p><b>观察任务</b>在剖视中沿一个气缸从活塞销追到曲柄销，再切换运动原理观察两个销的轨迹。</p><details><summary>核对要点</summary><p>活塞销随活塞往复，曲柄销绕曲轴主轴线转动。连杆小头与大头分别连接这两个位置。</p></details></section>
+  <div class="layout">
+    <section class="viewport" aria-label="三维操作台">
+      <div class="toolbar"><div class="buttons" aria-label="观察模式"><button id="normal" aria-pressed="true">结构</button><button id="section" aria-pressed="false">剖视</button><button id="explode" aria-pressed="false">爆炸预览</button><button id="motion" aria-pressed="false">运动原理</button></div><div class="buttons" aria-label="镜头"><button data-view="iso" class="ghost">等轴视角</button><button data-view="timing" class="ghost">正时端</button><button data-view="top" class="ghost">顶视</button><button data-view="front" class="ghost">侧视</button><button data-view="bottom" class="ghost">底视</button></div></div>
+      <div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="三维发动机。方向键旋转，正负号缩放，空格操作当前部件。"></canvas><svg id="overlay" class="overlay" aria-hidden="true"></svg><div id="cylmarks" aria-hidden="true"></div><div class="stage-info"><i class="live-dot"></i><span id="stage-name" class="mono">ASSEMBLED / 装配态</span></div><div id="stage-tip" class="stage-tip">拖动空白旋转 · 滚轮或双指缩放 · 点击零件查看</div><div id="model-error" class="model-error" hidden>三维画布未能初始化。请使用启用图形加速的 Edge 或 Chrome 打开本页。右侧零件卡和按钮仍可操作。</div></div>
+      <div class="motion-controls" id="motion-controls" hidden><button id="motion-play" aria-pressed="false">播放</button><label><span class="mono">曲轴角</span><input id="angle" type="range" min="0" max="720" step="1" value="0" aria-label="曲轴转角"></label><output id="angle-out" for="angle">0°</output><div class="fireline" id="fireline" aria-label="点火顺序"></div></div>
+    </section>
+    <aside class="side" aria-label="拆装导学和零件信息">
+      <div class="side-top"><div class="side-topline"><h2>拆装进度</h2><span id="count" class="count"></span></div><div class="progress" role="progressbar" aria-label="已拆比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar"></span></div></div>
+      <div class="guide"><div class="buttons"><button id="direction" class="ghost">方向 · 拆卸</button><button id="guide" class="ghost">执行引导下一步</button></div><p id="guide-note"></p></div>
+      <article class="part-card" aria-labelledby="part-title"><span id="part-id" class="part-id"></span><h3 id="part-title"></h3><dl><dt>位置</dt><dd id="part-location"></dd><dt>功能</dt><dd id="part-function"></dd><dt>配合</dt><dd id="part-fit"></dd><dt>原理</dt><dd id="part-theory"></dd></dl><nav id="part-links" aria-label="关联知识点"></nav></article>
+      <div class="actions"><div class="buttons"><button id="action" class="primary">拆出所选件</button><button id="focus" class="ghost" aria-pressed="false">单看</button><button id="undo" class="ghost">撤销</button><button id="reset" class="ghost">复位</button></div><p id="feedback" role="status" aria-live="polite"></p></div>
+    </aside>
+  </div>
+  <section class="rack" aria-labelledby="rack-title"><div class="rack-head"><h2 id="rack-title">零件索引与托盘</h2><span>点选查看 · 已拆件以虚线标记，可从托盘拖回安装位</span></div><div id="part-list" class="rack-list"></div><div id="tray" class="tray"></div></section>
+  <p class="footer">教学示意构型，不对应特定机型。拆装依赖已简化，不用于指导实机工步、紧固顺序或扭矩。运动演示采用 1–3–4–2 点火顺序和理想气门时序。</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), {PI,sin,cos,min,max,abs,sqrt,floor}=Math, TAU=2*PI;
+const norm2=(a,b)=>sqrt(a*a+b*b), norm3=(a,b,c)=>sqrt(a*a+b*b+c*c);
+const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), scale=(a,k)=>a.map(v=>v*k);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+const unit=a=>scale(a,1/(sqrt(dot(a,a))||1)), length=a=>sqrt(dot(a,a)), lim=(a,l,h)=>min(h,max(l,a));
+const mix=(a,b,t)=>add(a,scale(sub(b,a),t)), Z=[0,0,0], ease=t=>t*t*(3-2*t);
+const X=[-2.25,-.75,.75,2.25], MAIN=[-3,-1.5,0,1.5,3], R=.43, LR=1.54, CAM=3.18, DECK=2.26;
+const CAM_Z=.576, TIMING_X=-3.36, CAM_NOSE_R=.131, CAM_BORE_R=.134;
+const VALVE_TILT=22*PI/180, VALVE_NY=cos(VALVE_TILT), VALVE_NZ=sin(VALVE_TILT), VALVE_SEAT=.700;
+const VALVE_X=.248, CAM_BASE=.218, CAM_ECC=.226, CAM_TIP=CAM_BASE-CAM_ECC*cos(PI/4);
+const SPRING_MIN=.316, SPRING_MAX=.478, SPRING_LENGTH=SPRING_MAX-SPRING_MIN;
+const valveRadius=side=>side<0?.162:.149;
+const valvePoint=(x,side,s)=>[x,CAM-s*VALVE_NY,side*(CAM_Z-s*VALVE_NZ)];
+
+function camLift(local,peak){return max(0,CAM_ECC*(cos((local-peak)*PI/360)-cos(PI/4)));}
+function phase(i){return [0,540,180,360][i];}
+const axis={up:[0,1,0],down:[0,-1,0],left:[-1,0,0],right:[1,0,0]};
+const data=[];
+function part(id,name,short,loc,fn,fit,theory,links,deps,anchor,pull,park,swing=null){
+  data.push({id,name,short,loc,fn,fit,theory,links,deps,anchor,pull,park,swing,meshes:[],t:0,to:0});
+}
+part('coils','点火线圈组','点火线圈','气门室盖上方，与四个气缸一一对应。','把低压电能转化为火花塞点火所需的高压。','火花塞、点火控制系统。','发动机控制系统按缸安排点火。本演示的点火顺序为 1–3–4–2。',['1.2.7','1.2.8'],[],[0,3.78,0],axis.up,[0,2.98,.12]);
+part('cover','气门室盖','气门室盖','缸盖最上方，覆盖配气机构。','封闭气门室并抑制机油外泄。','缸盖、密封件、火花塞套管。','拆开后能比较进、排气凸轮轴的位置。',['1.2.5','1.2.8'],['coils'],[0,3.50,.55],axis.up,[0,1.75,-1.52]);
+part('plugs','火花塞组','火花塞','每缸燃烧室顶部，处于两排气门之间。','电极间放电形成火花，引燃混合气。','线圈、缸盖火花塞安装孔。','点火应与压缩终了相协调，实际点火通常提前。本动画把点火标在压缩上止点。',['1.2.7','1.2.8'],['coils'],[0,3.10,0],axis.up,[0,2.33,1.78]);
+part('guard','正时罩','正时罩','发动机正时端，在凸轮轴与曲轴端部外侧。','隔护正时传动，并参与密封。','缸体、缸盖、曲轴端。','向正时端轴向移出，可露出整条链传动路线。',['1.2.5','1.3.1'],[],[-3.77,1.50,.25],axis.left,[-2.65,.30,-.65]);
+part('chain','正时链与链轮','正时传动','正时罩内，两只上链轮分别套在进、排气凸轮轴的前端轴鼻上。','让曲轴与两根凸轮轴保持确定的转速比和相位。','链轮轮毂、轴肩、端面压紧件与链条。','本模型曲轴链轮为 16 齿，凸轮轴链轮为 32 齿。曲轴两转，凸轮轴一转。',['1.2.5'],['guard'],[-3.32,1.56,0],axis.left,[-1.56,.20,1.78]);
+part('in','进气凸轮轴','进气凸轮轴','缸盖后排，与进气门成列布置。','按相位开启进气门。','进气门、回位弹簧、定时链轮。','凸轮的轮廓决定气门升程随凸轮转角的变化。',['1.2.5'],['cover','chain'],[0,CAM,-.57],axis.up,[0,2.48,-2.33]);
+part('ex','排气凸轮轴','排气凸轮轴','缸盖前排，与排气门成列布置。','按相位开启排气门。','排气门、回位弹簧、定时链轮。','进、排气凸轮的相位不同，因此同一缸的气门不在同一冲程开启。',['1.2.5','4.1.4'],['cover','chain'],[0,CAM,.57],axis.up,[0,1.94,2.64]);
+part('head','气缸盖','气缸盖','机体顶部，和缸垫、缸体组成气缸上部。','围成燃烧室上部，分隔进气道和排气道。','燃烧室、气门座圈、导管和火花塞井。','剖视下可见一侧气道分成两支，通到同侧的两个气门座；火花塞置于两排气门之间。',['1.2.6','1.2.8','1.3.1'],['cover','plugs','in','ex'],[0,2.68,.82],axis.up,[0,1.43,-2.48]);
+part('valves','气门与弹簧组','气门弹簧','每缸两进两排，两排气门倾斜布置。','凸轮经挺柱压开气门，弹簧推动气门复位。','气门座圈、导管、挺柱和回位弹簧。','气门从燃烧室一侧取出，弹簧和挺柱从缸盖上方分离。动画把它们编为一组，未展开锁夹工步。',['1.2.5','4.1.4'],['head'],[0,2.79,.57],axis.down,[0,0,-2.25]);
+part('gasket','气缸垫','气缸垫','缸盖与缸体的结合面。','密封气缸并分隔相邻的冷却液、机油通路。','缸盖底面、缸体顶面。','四个大孔与气缸对齐，其余孔位示意流体通道和紧固位置。',['1.2.6','1.2.8'],['head'],[0,2.30,.85],axis.up,[0,.88,2.58]);
+part('pan','油底壳','油底壳','机体底部，在曲轴下方。','储存回流机油，供润滑系统取油。','下机体、密封件、吸油口。','向下拆开后，可由底部观察连杆大头和主轴承盖。',['1.2.8','1.3.1'],[],[0,-.99,.83],axis.down,[0,-1.30,-.10]);
+for(let i=0;i<4;i++)part('cap'+i,`${i+1} 缸连杆大头盖`,`${i+1} 缸大头盖`,'连杆大头的下半部，位于对应曲柄销下方。','与连杆大头和轴瓦一起包住曲柄销。','对应缸的连杆、连杆轴瓦、曲柄销。','拆开该缸大头盖后，连杆可与曲柄销分离，活塞连杆才可沿该缸轴线上移。',['1.2.2','1.2.3','6.3.2'],['pan'],[X[i],-.19,.48],axis.down,[0,-1.07,1.72]);
+for(let i=0;i<4;i++)part('piston'+i,`${i+1} 缸活塞连杆组`,`${i+1} 缸活塞连杆`,'活塞在缸孔内往复，连杆连接活塞销与曲柄销。','将燃气作用在活塞上的力经连杆传给曲轴。','活塞环、活塞销、缸孔、对应连杆轴瓦。','上部气环负责密封，下部油环控制缸壁油膜。活塞销提供摆动铰接。',['1.2.1','1.2.2','2.1.6'],['gasket','cap'+i],[X[i],1.75,0],axis.up,[0,2.38,1.02]);
+part('main','主轴承盖与轴瓦','主轴承盖','机体下部，五个主轴承位置与曲轴主轴颈对应。','支承并定位曲轴，维持滑动轴承间隙。','机体轴承座、曲轴主轴颈、机油。','轴颈带动机油进入收敛间隙，形成动压油膜。示意件仅显示下侧瓦片。',['1.2.3','6.3.2'],['pan'],[0,-.33,.30],axis.down,[0,-1.62,-1.48]);
+part('fly','飞轮','飞轮','曲轴输出端，位于正时端的另一侧。','以转动惯量减小循环内转速波动。','曲轴输出法兰、齿圈。','在做功等阶段暂时储存动能，在阻力较大的阶段释放动能。',['1.2.3','1.2.4'],[],[3.28,.03,.56],axis.right,[1.75,.06,.68]);
+part('crank','曲轴','曲轴','缸体下部，从正时端一直延伸到飞轮端。','把活塞往复运动转化为旋转运动并输出转矩。','五道主轴颈、四道连杆轴颈、曲柄臂与配重、飞轮连接法兰。','沿曲轴可看到主轴颈与偏置的连杆轴颈由曲柄臂连成一体。1、4 缸曲柄同相，和 2、3 缸相差 180°。',['1.2.3','2.1.1','2.1.6'],['chain','pan','main','fly',...X.map((_,i)=>'piston'+i)],[0,.14,.48],axis.down,[0,-2.44,.76]);
+part('block','四缸缸体','缸体','四缸沿曲轴主轴线排列，缸体连接缸盖和油底壳。','形成缸孔并支撑曲轴和气缸盖。','缸盖、气缸垫、活塞、主轴承盖。','切到剖视可观察四缸同列、曲柄销错相和主轴承位置。',['1.2.6','1.3.1','P1.1'],[],[0,1.42,1.12],axis.up,Z);
+const P=Object.fromEntries(data.map((p,i)=>{p.index=i+1;return [p.id,p];}));
+const order=['coils','cover','plugs','guard','chain','in','ex','head','gasket','pan','cap0','piston0','cap1','piston1','cap2','piston2','cap3','piston3','valves','main','fly','crank'];
+const references={'1.2.1':'活塞','1.2.2':'连杆','1.2.3':'曲轴','1.2.4':'飞轮','1.2.5':'配气机构','1.2.6':'机体与缸盖','1.2.7':'点火','1.2.8':'辅助系统','1.3.1':'内燃机拆装','2.1.1':'曲柄连杆运动','2.1.6':'曲柄连杆机构','4.1.4':'换气与配气','6.3.2':'滑动轴承油膜','P1.1':'实机拆装与测量'};
+const refPage='动力机械热动力学_交互知识图谱.html';
+const palette={cover:'#374e65',coverHi:'#536d84',fast:'#b8cadc',al:'#879fb0',deck:'#abbccd',boss:'#67869c',block:'#4e7287',casing:'#35556a',blue:'#51aca8',red:'#c1795d',gold:'#d8a95a',tin:'#c1d3da',steel:'#657e9c',dark:'#26394e',black:'#132232',ring:'#364858',pan:'#263e55',hatch:'#314e64',white:'#dbe8eb',liner:'#436171',chain:'#a3895a'};
+const color=h=>h.slice(1).match(/.{2}/g).map(s=>parseInt(s,16)/255);
+function M(){const v=[];return {v, tri(a,b,c,ns){const n=ns||unit(cross(sub(b,a),sub(c,a)));for(const p of [a,b,c])v.push(...p,...n);}, quad(a,b,c,d,n){this.tri(a,b,c,n);this.tri(a,c,d,n);}, smooth(a,b,c){v.push(...a,...b,...c);}};}
+// Isosurfaces give the castings real cavities and the crankshaft a single solid boundary.
+function surface(field,min,max,steps,split=()=>0){
+ const [nx,ny,nz]=steps,dx=(max[0]-min[0])/nx,dy=(max[1]-min[1])/ny,dz=(max[2]-min[2])/nz;
+ const row=nx+1,layer=row*(ny+1),num=layer*(nz+1),samples=new Float32Array(num),meshes=[];
+ const off=[0,1,row,row+1,layer,layer+1,layer+row,layer+row+1], tetra=[[0,1,3,7],[0,3,2,7],[0,2,6,7],[0,6,4,7],[0,4,5,7],[0,5,1,7]];
+ const coord=i=>[min[0]+(i%row)*dx,min[1]+(floor(i/row)%(ny+1))*dy,min[2]+floor(i/layer)*dz];
+ for(let k=0;k<=nz;k++)for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)samples[k*layer+j*row+i]=field(min[0]+i*dx,min[1]+j*dy,min[2]+k*dz);
+ const edges=new Map(), h=.0022;
+ function cutEdge(a,b){const lo=Math.min(a,b),hi=Math.max(a,b),k=lo*num+hi,old=edges.get(k);if(old)return old;
+  const p=mix(coord(lo),coord(hi),samples[lo]/(samples[lo]-samples[hi])),[x,y,z]=p;
+  const n=unit([field(x+h,y,z)-field(x-h,y,z),field(x,y+h,z)-field(x,y-h,z),field(x,y,z+h)-field(x,y,z-h)]);
+  const q=[...p,...n];edges.set(k,q);return q;
+ }
+ function tri(a,b,c){const [x,y,z]=a.map((val,i)=>(val+b[i]+c[i])/3),i=split(x,y,z);(meshes[i]||=M()).smooth(a,b,c);}
+ for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const at=k*layer+j*row+i;let bits=0;for(let v=0;v<8;v++)if(samples[at+off[v]]<0)bits|=1<<v;if(bits===0||bits===255)continue;
+  for(const t of tetra){const a=[],b=[];for(const v of t)(bits&(1<<v)?a:b).push(at+off[v]);
+   if(a.length===1)tri(...b.map(v=>cutEdge(a[0],v)));else if(b.length===1)tri(...a.map(v=>cutEdge(b[0],v)));
+   else if(a.length===2){const [p,q,r,s]=[cutEdge(a[0],b[0]),cutEdge(a[0],b[1]),cutEdge(a[1],b[0]),cutEdge(a[1],b[1])];tri(p,q,r);tri(q,s,r);}
+  }
+ }
+ return meshes;
+}
+function rounded(d1,d2,d3,r){return min(0,max(d1,d2,d3))+norm3(max(0,d1),max(0,d2),max(0,d3))-r;}
+function capsule(x,y,z,seg){const [a,b,c,u,v,w,q,r]=seg,dx=x-a,dy=y-b,dz=z-c,t=lim((dx*u+dy*v+dz*w)*q,0,1);return norm3(dx-u*t,dy-v*t,dz-w*t)-r;}
+function segment(a,b,r){const v=sub(b,a);return [...a,...v,1/dot(v,v),r];}
+function appendMesh(dst,src,model){for(let i=0;i<src.v.length;i+=6){const [x,y,z,nx,ny,nz]=src.v.slice(i,i+6);dst.v.push(
+ model[0]*x+model[4]*y+model[8]*z+model[12],model[1]*x+model[5]*y+model[9]*z+model[13],model[2]*x+model[6]*y+model[10]*z+model[14],
+ model[0]*nx+model[4]*ny+model[8]*nz,model[1]*nx+model[5]*ny+model[9]*nz,model[2]*nx+model[6]*ny+model[10]*nz);}}
+function blockMesh(w,h,d){const m=M(),a=w/2,b=h/2,c=d/2,k=Math.min(a,c,.125);
+ const q=[[-a+k,-c],[a-k,-c],[a,-c+k],[a,c-k],[a-k,c],[-a+k,c],[-a,c-k],[-a,-c+k]];
+ for(let i=0;i<8;i++){const [x,z]=q[i],[u,v]=q[(i+1)%8];m.quad([x,-b,z],[x,b,z],[u,b,v],[u,-b,v]);m.tri([0,b,0],[u,b,v],[x,b,z],[0,1,0]);m.tri([0,-b,0],[x,-b,z],[u,-b,v],[0,-1,0]);}return m;}
+function tube(profile,n=24,open=TAU,start=0){const m=M(),point=(r,y,a)=>[r*cos(a),y,r*sin(a)];
+ for(let j=1;j<profile.length;j++){const [u,v]=profile[j-1],[r,y]=profile[j];for(let i=0;i<n;i++){const a=start+open*i/n,b=start+open*(i+1)/n;
+ const ns=unit([(y-v)*cos((a+b)/2),u-r,(y-v)*sin((a+b)/2)]);
+ m.quad(point(u,v,a),point(r,y,a),point(r,y,b),point(u,v,b),ns);}}return m;}
+function cylMesh(r,h,n){const b=Math.min(h*.22,r*.16,.045);return tube([[0,-h/2],[r-b,-h/2],[r,-h/2+b],[r,h/2-b],[r-b,h/2],[0,h/2]],n);}
+function ringMesh(ro,ri,h,n=28,open=TAU,start=0){return tube([[ri,-h/2],[ro,-h/2],[ro,h/2],[ri,h/2],[ri,-h/2]],n,open,start);}
+function perforated(ro,y0,y1,outerZ,halfX=.75){const m=M();for(const x of X){for(let i=0;i<48;i++){
+ const a=i*TAU/48,b=(i+1)*TAU/48;
+ const c=(t,y)=>[x+ro*cos(t),y,ro*sin(t)],s=(t,y)=>{const c=cos(t),s=sin(t),r=Math.min(halfX/Math.max(.0001,Math.abs(c)),outerZ/Math.max(.0001,Math.abs(s)));return [x+c*r,y,s*r];};
+ m.quad(c(a,y1),c(b,y1),s(b,y1),s(a,y1),[0,1,0]);m.quad(c(a,y0),s(a,y0),s(b,y0),c(b,y0),[0,-1,0]);m.quad(c(a,y0),c(b,y0),c(b,y1),c(a,y1),[-cos((a+b)/2),0,-sin((a+b)/2)]);
+ }}return m;}
+function identity(){return [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}
+function multiply(a,b){return a.map((_,i)=>{const r=i%4,c=i-r;return a[r]*b[c]+a[r+4]*b[c+1]+a[r+8]*b[c+2]+a[r+12]*b[c+3];});}
+function mat(pos=Z,angles=Z){const [x,y,z]=angles,rx=[1,0,0,0,0,cos(x),sin(x),0,0,-sin(x),cos(x),0,0,0,0,1],ry=[cos(y),0,-sin(y),0,0,1,0,0,sin(y),0,cos(y),0,0,0,0,1],rz=[cos(z),sin(z),0,0,-sin(z),cos(z),0,0,0,0,1,0,0,0,0,1];const m=multiply(multiply(ry,rx),rz);m.splice(12,3,...pos);return m;}
+const dynamic=(kind,i=0)=>({kind,i});
+function shape(id,m,pos,paint,angles=Z,extra={}){P[id].meshes.push({m,pos,angles,color:color(palette[paint]||paint),...extra});}
+const meshCache=new Map();
+function cached(key,mk){if(!meshCache.has(key))meshCache.set(key,mk());return meshCache.get(key);}
+function box(id,pos,w,h,d,paint,angles=Z,extra={}){shape(id,cached('b'+[w,h,d],()=>blockMesh(w,h,d)),pos,paint,angles,extra);}
+function cy(id,pos,r,h,paint,a='y',n=24,extra={}){shape(id,cached('c'+[r,h,n],()=>cylMesh(r,h,n)),pos,paint,a==='x'?[0,0,-PI/2]:a==='z'?[PI/2,0,0]:Z,extra);}
+function ring(id,pos,ro,ri,h,paint,a='y',open=TAU,start=0,extra={}){shape(id,cached('r'+[ro,ri,h,open,start],()=>ringMesh(ro,ri,h,26,open,start)),pos,paint,a==='x'?[0,0,-PI/2]:a==='z'?[PI/2,0,0]:Z,extra);}
+function bolt(id,p,paint='fast',a='y'){cy(id,p,.073,.066,paint,a,6);}
+const cut={solid:true}, frontCut={front:true}, engineOnly={engine:true};
+shape('block',perforated(.615,2.11,DECK,1.14),Z,'deck');
+for(const side of [-1,1]){
+ box('block',[0,1.02,side*1.035],5.98,2.2,.23,'block',Z,side===1?frontCut:{});
+ box('block',[0,-.23,side*.99],6.10,.34,.38,'casing',Z,side===1?frontCut:{});
+ box('block',[0,-.50,side*1.01],6.10,.32,.28,'casing',Z,side===1?frontCut:{});
+ box('block',[0,1.78,side*1.15],6.03,.19,.12,'boss',Z,side===1?frontCut:{});
+ for(const x of [...X,-3,3])for(const y of [.20,.48,1.22,1.48])box('block',[x,y,side*1.17],.59,.09,.13,'boss',Z,side===1?frontCut:{});
+ for(const x of [-2.89,-1.5,0,1.5,2.89]){box('block',[x,1.02,side*1.2],.15,2.04,.13,'boss',Z,side===1?frontCut:{});cy('block',[x,DECK+.005,side*.88],.07,.018,'black','y',12);}
+}
+for(const x of [-3.00,3.00])box('block',[x,1.02,0],.20,2.17,1.89,'block');
+for(const x of X){ring('block',[x,1.25,0],.675,.615,1.76,'liner','y',TAU,0,cut);ring('block',[x,1.25,0],.673,.613,1.78,'liner','y',PI,PI,{onlyCut:true});}
+for(const x of MAIN)ring('block',[x,0,0],.34,.206,.22,'boss','x',PI,PI/2);
+shape('gasket',perforated(.635,2.265,2.304,1.15),Z,'gold');
+for(const side of [-1,1]){box('gasket',[0,2.284,side*1.15],5.98,.04,.05,'ring');for(const x of MAIN)cy('gasket',[x*.95,2.306,side*.92],.056,.01,'black','y',10);}
+const ports=[];
+for(const side of [-1,1])for(const d of [-VALVE_X,VALVE_X]){
+ const a=[0,2.67,side*1.25],b=[d*.57,2.666,side*.81],c=[d,2.606,side*.51],e=valvePoint(d,side,.631);
+ ports.push(segment(a,b,.146),segment(b,c,.116),segment(c,e,.104));
+}
+function casting(x,y,z,end=0,section=false){
+ let d=rounded(end===0?-1:end*x-.743,abs(y-2.663)-.32,abs(z)-1.100,.032);
+ if(d>.041)return section?max(d,z-.057):d;
+ const roof=2.511+.072*max(0,1-abs(z)/.46), radial=norm2(x,z);
+ let air=min(max(radial-.591,y-roof),radial-(y>2.724?.153:.096));
+ for(const side of [-1,1]){
+  const dz=z*side-CAM_Z,dy=y-CAM,s=-dy*VALVE_NY-dz*VALVE_NZ,q=dz*VALVE_NY-dy*VALVE_NZ,rv=valveRadius(side);
+  for(const a of [-VALVE_X,VALVE_X]){
+   const r=norm2(x-a,q);
+   air=min(air,max(norm2((x-a)*1.53,q)-.189,s-.364),max(r-.146,s-.492),max(r-.070,.466-s,s-.674),max(r-(rv+.024),.591-s));
+  }
+ }
+ if(y>2.389&&y<2.838)for(const s of ports)air=min(air,capsule(x,y,z,s));
+ d=max(d,-air);
+ return section?max(d,z-.057):d;
+}
+for(const isSection of [false,true]){
+ const make=end=>surface((x,y,z)=>casting(x,y,z,end,isSection),[end===-1?-.80:-.75,2.273,-1.167],[end===1?.80:.75,3.064,1.171],[end?46:44,34,62],(x,y,z)=>isSection&&z>.055?1:0);
+ const inner=make(0),left=make(-1),right=make(1),kind=isSection?{onlyCut:true}:{solid:true};
+ X.forEach((x,i)=>(i===0?left:i===3?right:inner).forEach((m,k)=>shape('head',m,[x,0,0],k?'deck':'al',Z,kind)));
+}
+for(const side of [-1,1]){
+ const v=side===1?frontCut:{};
+ for(const x of X){ring('head',[x,2.67,side*1.137],.203,.151,.106,'boss','z',TAU,0,v);
+  for(const d of [-.273,.273])cy('head',[x+d,2.676,side*1.16],.072,.084,'deck','z',12,v);
+ }
+ for(const x of MAIN){const camId=side<0?'in':'ex';ring('head',[x,CAM,side*CAM_Z],.212,.145,.193,'boss','x',PI,-PI/2);
+  ring(camId,[x,CAM,side*CAM_Z],.197,.145,.190,'deck','x',PI,PI/2);
+  for(const d of [-.178,.178])cy(camId,[x,3.218,side*CAM_Z+d],.043,.101,'fast','y',10);
+ }
+}
+shape('cover',perforated(.126,3.679,3.754,1.047),Z,'coverHi');
+for(const s of [-1,1]){
+ box('cover',[0,3.369,s*1.086],6.16,.71,.134,'cover');
+ box('cover',[0,3.053,s*1.079],6.17,.075,.214,'deck');
+ box('cover',[0,3.693,s*.891],5.92,.118,.182,'coverHi');
+ for(const x of MAIN)bolt('cover',[x*.98,3.761,s*.94]);
+}
+for(const x of [-3.059,3.059]){box('cover',[x,3.605,0],.151,.273,2.10,'cover');box('cover',[x,3.24,0],.135,.42,.249,'cover');}
+for(const x of X){box('coils',[x,3.849,0],.63,.17,.49,'dark');box('coils',[x+.145,3.854,-.285],.27,.12,.17,'coverHi');box('coils',[x,3.942,0],.12,.028,.24,'blue');ring('coils',[x,3.58,0],.112,.091,.44,'black');
+ cy('plugs',[x,3.244,0],.090,.33,'white');cy('plugs',[x,3.039,0],.137,.14,'steel','y',6);cy('plugs',[x,2.83,0],.091,.31,'tin');cy('plugs',[x,2.634,0],.054,.16,'gold');
+ for(const y of [2.74,2.79,2.84,2.89])ring('plugs',[x,y,0],.101,.080,.021,'dark','y');
+}
+cy('cover',[2.79,3.79,-.51],.15,.12,'dark','y',18);
+function timingCase(){const m=M(),profile=[[-.51,-.46],[-.61,-.23],[-.61,.23],[-.51,.46],[2.78,1.204],[3.60,1.204],[3.782,.94],[3.832,0],[3.782,-.94],[3.60,-1.204],[2.78,-1.204]];
+ for(let i=0;i<profile.length;i++){const [y,z]=profile[i],[v,w]=profile[(i+1)%profile.length],a=Math.atan2(z,y),b=a+((Math.atan2(w,v)-a+3*PI)%TAU-PI);for(let j=0;j<6;j++){
+  const t=j/6,u=(j+1)/6, angle=s=>a+(b-a)*s;
+  const p=(x,k)=>[x,y+(v-y)*k,z+(w-z)*k],q=(x,k)=>[x,.159*cos(angle(k)),.159*sin(angle(k))];
+  m.quad(p(-3.763,t),p(-3.763,u),q(-3.763,u),q(-3.763,t),[-1,0,0]);m.quad(p(-3.690,t),q(-3.690,t),q(-3.690,u),p(-3.690,u),[1,0,0]);
+  m.quad(p(-3.763,t),p(-3.125,t),p(-3.125,u),p(-3.763,u),unit([0,z-w,v-y]));
+ }}return m;}
+shape('guard',timingCase(),Z,'cover');
+ring('guard',[-3.754,0,0],.295,.156,.128,'coverHi','x');
+for(const z of [-CAM_Z,CAM_Z]){cy('guard',[-3.795,CAM,z],.424,.089,'coverHi','x');cy('guard',[-3.857,CAM,z],.246,.065,'boss','x');}
+for(const y of [.61,.92,1.23,1.54,1.85,2.16,2.47])box('guard',[-3.753,y,0],.079,.045,1.17,'boss');
+for(const z of [-.60,.60])for(const y of [.34,1.20,2.12,2.56,3.55])bolt('guard',[-3.81,y,z],'fast','x');
+const CHAIN_PITCH=.100, wheel=[{y:0,z:0,teeth:16,bore:.151},{y:CAM,z:-CAM_Z,teeth:32,bore:CAM_BORE_R},{y:CAM,z:CAM_Z,teeth:32,bore:CAM_BORE_R}];
+for(const w of wheel)w.r=CHAIN_PITCH/(2*sin(PI/w.teeth));
+function hull(points){const t=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const s=points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]),g=a=>{const q=[];for(const p of a){while(q.length>1&&t(q.at(-2),q.at(-1),p)<=1e-7)q.pop();q.push(p);}q.pop();return q;};return [...g(s),...g([...s].reverse())];}
+const track=hull(wheel.flatMap(w=>Array.from({length:64},(_,j)=>{const a=j*TAU/64;return [w.y+w.r*cos(a),w.z+w.r*sin(a)];})));track.push(track[0]);
+const trackDistance=[0];for(let j=1;j<track.length;j++)trackDistance.push(trackDistance.at(-1)+length(sub(track[j],track[j-1])));
+const trackLen=trackDistance.at(-1), trackN=2*Math.round(trackLen/CHAIN_PITCH/2);
+function trackAt(d){d=((d%trackLen)+trackLen)%trackLen;let j=1;while(trackDistance[j]<d)j++;const a=track[j-1],b=track[j];return {at:mix(a,b,(d-trackDistance[j-1])/(trackDistance[j]-trackDistance[j-1])),rot:Math.atan2(b[1]-a[1],b[0]-a[0])};}
+wheel.forEach(({y,z,r,teeth,bore},i)=>{
+ const ex={motion:dynamic('sprocket',i)},hub=i?.189:.191;
+ ring('chain',[TIMING_X,y,z],hub,bore,.257,'tin','x',TAU,0,{...ex,fit:'hub'});
+ ring('chain',[TIMING_X,y,z],r-.024,i?r-.097:hub-.010,.116,'chain','x',TAU,0,ex);
+ if(i)for(let k=0;k<6;k++){const a=TAU*k/6;box('chain',[TIMING_X,y+(hub+r-.066)*.5*cos(a),z+(hub+r-.066)*.5*sin(a)],.105,r-hub-.027,.100,'steel',[a,0,0],ex);}
+ const teethMesh=M();for(let k=0;k<teeth;k++){
+  const a=TAU*(k+.5)/teeth,rr=r-.008;
+  appendMesh(teethMesh,blockMesh(.103,.065,.040),mat([0,rr*cos(a),rr*sin(a)],[a,0,0]));
+ }
+ shape('chain',teethMesh,[TIMING_X,y,z],'gold',Z,ex);
+ ring('chain',[TIMING_X-.143,y,z],hub-.008,bore-.024,.032,'steel','x',TAU,0,ex);
+ cy('chain',[TIMING_X-.172,y,z],i?.086:.111,.063,'fast','x',6,ex);
+});
+const chainMesh=(()=>{const m=M();for(const x of [-.074,.074])appendMesh(m,blockMesh(.026,CHAIN_PITCH+.020,.057),mat([x,0,0]));
+ appendMesh(m,cylMesh(.025,.144,12),mat([0,-CHAIN_PITCH/2,0],[0,0,-PI/2]));return m;})();
+for(let i=0;i<trackN;i++){const {at,rot}=trackAt(i*trackLen/trackN);shape('chain',chainMesh,[TIMING_X,...at],i%2?'steel':'tin',[rot,0,0],{motion:dynamic('chainlink',i)});}
+function camShaft(){
+ const p=[[0,-3.514],[.116,-3.514],[CAM_NOSE_R,-3.493],[CAM_NOSE_R,-3.226],[.173,-3.215],[.173,-3.169],[.104,-3.151]];
+ for(const a of MAIN)p.push([.104,a-.114],[.141,a-.094],[.141,a+.094],[.104,a+.114]);
+ p.push([.103,3.140],[.087,3.158],[0,3.158]);return tube(p,38);
+}
+function lobeOutline(){const points=hull(Array.from({length:96},(_,j)=>{const a=j*TAU/96;return [[CAM_BASE*cos(a),CAM_BASE*sin(a)],[CAM_ECC+CAM_TIP*cos(a),CAM_TIP*sin(a)]];}).flat());
+ const m=M();for(let j=0;j<points.length;j++){
+  const a=points[j],b=points[(j+1)%points.length],n=unit([0,b[1]-a[1],a[0]-b[0]]);
+  const p=(x,s,k)=>[x,k*s[0],k*s[1]];
+  m.quad(p(-.056,a,1),p(-.056,b,1),p(.056,b,1),p(.056,a,1),n);
+  for(const s of [-1,1]){m.quad(p(s*.056,a,1),p(s*.056,b,1),p(s*.068,b,.960),p(s*.068,a,.960),unit([s*.55,n[1],n[2]]));m.tri([s*.068,0,0],p(s*.068,a,.960),p(s*.068,b,.960),[s,0,0]);}
+ }return m;
+}
+const shaftMesh=camShaft(), camMesh=lobeOutline();
+for(const side of [-1,1]){
+ const id=side<0?'in':'ex',z=side*CAM_Z;
+ shape(id,shaftMesh,[0,CAM,z],'tin',[0,0,-PI/2],{motion:dynamic('camLobe'),fit:'shaft'});
+ X.forEach((x,i)=>{for(const d of [-VALVE_X,VALVE_X]){
+  const at=phase(i)+(side<0?450:270),spin=PI+side*VALVE_TILT-TAU*at/720;
+  shape(id,camMesh,[x+d,CAM,z],side<0?'blue':'red',[spin,0,0],{motion:dynamic('camLobe',i)});
+ }});
+}
+function coilSpring(){const m=M(),r=.103,w=.0082,n=108;
+ const point=(a,b)=>[(r+w*cos(b))*cos(a),SPRING_LENGTH*(a/(4.6*TAU)-.5)+w*sin(b),(r+w*cos(b))*sin(a)];
+ for(let i=0;i<n;i++)for(let j=0;j<8;j++){const a=i*4.6*TAU/n,b=(i+1)*4.6*TAU/n,c=j*TAU/8,d=(j+1)*TAU/8;
+  const an=(a+b)*.5,bn=(c+d)*.5;m.quad(point(a,c),point(b,c),point(b,d),point(a,d),[cos(an)*cos(bn),sin(bn),sin(an)*cos(bn)]);}
+ return m;
+}
+const springMesh=coilSpring(), tappetPad=(()=>{const m=cylMesh(.108,.034,32);for(let i=0;i<m.v.length;i+=6){m.v[i+2]*=1.68;m.v[i+5]/=1.68;}return m;})();
+for(const side of [-1,1])X.forEach((x,i)=>{for(const d of [-VALVE_X,VALVE_X]){
+ const a=x+d,rv=valveRadius(side), tilt=[side*VALVE_TILT,0,0], at=s=>valvePoint(a,side,s),kind=side<0?'intake':'exhaust', paint=side<0?'blue':'red';
+ const moving={motion:dynamic(kind,i),side};
+ const disc=tube([[0,-.022],[rv-.009,-.022],[rv,-.009],[rv,.004],[rv-.019,.019],[.053,.046],[.032,.074],[0,.074]],32);
+ const seat=tube([[rv+.0025,.002],[rv+.018,.002],[rv+.018,.040],[rv-.025,.040],[rv-.025,.023],[rv-.0165,.019],[rv+.0025,.004],[rv+.0025,.002]],32);
+ shape('head',seat,at(VALVE_SEAT),'gold',tilt,{seat:true});
+ shape('head',ringMesh(.065,.035,.132,24),at(.535),'boss',tilt,{guide:true});
+ shape('head',ringMesh(.133,.065,.026,26),at(.499),'tin',tilt,{guide:true});
+ shape('valves',disc,at(VALVE_SEAT),paint,tilt,{...moving,valve:'disc'});
+ shape('valves',cylMesh(.032,VALVE_SEAT-.259),at((VALVE_SEAT+.259)*.5),'tin',tilt,{...moving,valve:'stem'});
+ shape('valves',tappetPad,at(CAM_BASE+.017),paint,tilt,{...moving,valve:'tappet'});
+ shape('valves',cylMesh(.089,.039,24),at(CAM_BASE+.050),'steel',tilt,{...moving,valve:'tappet'});
+ shape('valves',cylMesh(.113,.028,24),at(.309),'steel',tilt,{...moving,valve:'retainer'});
+ shape('valves',springMesh,at((SPRING_MIN+SPRING_MAX)*.5),'tin',tilt,{motion:dynamic(kind+'Spring',i),side,valve:'spring'});
+}});
+function oilPan(){const shell=M(),lip=M(),q=(a,b,y)=>[[-a+.25,y,-b],[a-.25,y,-b],[a,y,-b+.21],[a,y,b-.21],[a-.25,y,b],[-a+.25,y,b],[-a,y,b-.21],[-a,y,-b+.21]];
+ const lanes=[q(2.55,.852,-1.31),q(2.981,1.041,-.73),q(3.082,1.113,-.652),q(2.847,.932,-.652),q(2.46,.779,-1.197)];
+ for(let i=0;i<8;i++){const j=(i+1)%8;
+  for(const [k,m] of [[0,shell],[1,lip],[2,lip],[3,shell]])m.quad(lanes[k][i],lanes[k+1][i],lanes[k+1][j],lanes[k][j]);
+  shell.tri([0,-1.31,0],lanes[0][i],lanes[0][j],[0,-1,0]);shell.tri([0,-1.197,0],lanes[4][j],lanes[4][i],[0,1,0]);
+ }return [shell,lip];}
+oilPan().forEach((m,i)=>shape('pan',m,Z,i?'steel':'pan'));
+for(const z of [-1.04,1.04]){for(let i=0;i<14;i++)box('pan',[-2.65+i*.40,-.979,z],.105,.43,.115,'hatch');for(const x of MAIN)bolt('pan',[x*.98,-.805,z]);}
+cy('pan',[2.49,-1.082,.97],.126,.16,'fast','z',6);
+const crankMotion={motion:dynamic('crank')};
+const CRANK_MAIN_HALF=.351, CRANK_WEB_OFFSET=.324, CRANK_WEB_HALF=.142, CRANK_PIN_HALF=.271;
+const crankForms=[];
+function shaftSection(lo,hi,y,r,bevel,paint){crankForms.push({x:(lo+hi)*.5,w:(hi-lo)*.5,y,r,bevel,paint});}
+MAIN.forEach(x=>shaftSection(x-CRANK_MAIN_HALF,x+CRANK_MAIN_HALF,0,.205,.018,0));
+for(let i=0;i<4;i++){const x=X[i],s=i===0||i===3?1:-1;
+ shaftSection(x-CRANK_PIN_HALF,x+CRANK_PIN_HALF,s*R,.176,.013,0);
+ for(const e of [-CRANK_WEB_OFFSET,CRANK_WEB_OFFSET])crankForms.push({x:x+e,w:CRANK_WEB_HALF,s,r:.235,bevel:.034,paint:1});
+}
+shaftSection(-3.961,-3.236,0,.148,.018,0);
+shaftSection(-3.336,-3.176,0,.217,.014,1);
+shaftSection(-4.035,-3.897,0,.299,.030,1);
+shaftSection(3.218,3.340,0,.285,.016,0);
+shaftSection(3.299,3.391,0,.141,.013,0);
+function crankDistance(x,y,z,paint=false){
+ let best=Infinity,colorIndex=0;
+ for(const f of crankForms){const ax=abs(x-f.x)-f.w;if(ax>best)continue;
+  const q=f.s?min(norm2(y*f.s-lim(y*f.s,-.190,R),z)-f.r,norm2(y+.235*f.s,z)-.340):norm2(y-f.y,z)-f.r;
+  const u=ax+f.bevel,v=q+f.bevel;
+  const d=min(0,max(u,v))+norm2(max(0,u),max(0,v))-f.bevel;
+  if(d<best){best=d;colorIndex=f.paint;}
+ }return paint?colorIndex:best;
+}
+surface(crankDistance,[-4.064,-.735,-.405],[3.434,.735,.405],[262,58,32],(x,y,z)=>crankDistance(x,y,z,true))
+ .forEach((m,i)=>shape('crank',m,Z,i?'steel':'tin',Z,{...crankMotion,fit:'continuous-crank'}));
+for(const x of MAIN){
+ ring('main',[x,0,0],.353,.21,.24,'steel','x',PI,-PI/2);
+ ring('main',[x,0,0],.254,.208,.255,'gold','x',PI,-PI/2);
+ for(const z of [-.271,.271]){box('main',[x,-.24,z],.245,.28,.143,'casing');bolt('main',[x,-.40,z],'fast');}
+}
+X.forEach((x,i)=>{
+ const p='piston'+i, cap='cap'+i, pm={motion:dynamic('piston',i)}, rm={motion:dynamic('rod',i)};
+ shape(p,tube([[0,.184],[.430,.184],[.482,.140],[.482,-.289],[.516,-.32],[.561,-.27],[.561,.101],[.539,.102],[.539,.130],[.561,.131],[.561,.160],[.539,.161],[.539,.193],[.561,.194],[.561,.210],[.539,.211],[.539,.239],[.561,.240],[.552,.267],[.529,.282],[0,.282]],40),[x,0,0],'tin',Z,pm);
+ for(const y of [.115,.174,.224])ring(p,[x,y,0],.573,.544,.023,y===.115?'gold':'ring','y',TAU,0,pm);
+ cy(p,[x,-.074,0],.085,1.05,'steel','x',26,pm);
+ for(const side of [-1,1]){ring(p,[x+side*.399,-.074,0],.137,.087,.194,'boss','x',TAU,0,pm);ring(p,[x+side*.533,-.074,0],.097,.075,.030,'dark','x',TAU,0,pm);}
+ ring(p,[x,LR-.07,0],.177,.088,.17,'steel','x',TAU,0,rm);
+ box(p,[x,(LR-.065)*.5,0],.176,LR-.23,.218,'steel',Z,rm);box(p,[x,(LR-.065)*.5,.116],.115,LR-.31,.034,'tin',Z,rm);
+ ring(p,[x,0,0],.284,.182,.207,'steel','x',PI,PI/2,rm);ring(p,[x,0,0],.229,.178,.216,'gold','x',PI,PI/2,rm);
+ ring(cap,[x,0,0],.286,.182,.235,'casing','x',PI,-PI/2,rm);ring(cap,[x,0,0],.233,.178,.245,'gold','x',PI,-PI/2,rm);
+ for(const z of [-.264,.264]){box(p,[x,.05,z],.196,.14,.115,'steel',Z,rm);box(cap,[x,-.077,z],.216,.151,.122,'steel',Z,rm);cy(cap,[x,-.17,z],.063,.075,'fast','y',6,rm);}
+});
+const fm={motion:dynamic('crank')};
+shape('fly',tube([[.291,3.232],[.388,3.232],[.447,3.270],[.717,3.270],[.757,3.31],[.757,3.484],[.709,3.518],[.333,3.518],[.308,3.464],[.148,3.464],[.148,3.344],[.291,3.344],[.291,3.232]],48),Z,'steel',[0,0,-PI/2],fm);
+ring('fly',[3.403,0,0],.832,.749,.122,'tin','x',TAU,0,fm);ring('fly',[3.504,0,0],.308,.148,.098,'boss','x',TAU,0,fm);
+for(let j=0;j<52;j++){const a=j*TAU/52;box('fly',[3.405,.824*cos(a),.824*sin(a)],.127,.056,.041,'steel',[a,0,0],fm);}
+for(let j=0;j<6;j++){const a=j*TAU/6;cy('fly',[3.56,.233*cos(a),.233*sin(a)],.049,.071,'fast','x',6,fm);}
+const canvas=$('scene'), stage=$('stage'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let view='normal', selected='coils', direction='remove', solo=false, degrees=0, playMotion=false, previousTime=0;
+let dirty=true, drag=null, frame=0, viewWidth=1, viewHeight=1, vp=identity(), eye=Z, lastFeedback='';
+const cam={yaw:-.55,pitch:.43,distance:11.9,target:[-.12,1.28,0]};
+const presets={iso:[-.55,.43],timing:[-1.13,.32],top:[-.08,1.49],front:[-.05,.075],bottom:[-.42,-.95]};
+const sceneModes={normal:'STRUCTURE / 结构观察',section:'CUTAWAY / 教学剖视',explode:'EXPLODED / 爆炸预览',motion:'KINEMATICS / 运动剖视'};
+const cutHidden=new Set(['cover','coils','guard','pan']);
+const history=[];
+const removed=new Set();
+const active=()=>P[selected];
+const snapshot=()=>({selected,direction,ids:[...removed]});
+const mapPhase=(i,d)=>((d-phase(i))%720+720)%720;
+function kinematics(i,d){const a=d*PI/180+(i===0||i===3?0:PI), y=R*cos(a),z=R*sin(a), rod=LR-.07;
+ const rise=Math.sqrt(rod*rod-z*z), local=mapPhase(i,d);
+ return {crankY:y,crankZ:z,pistonY:y+rise+.074,rodAngle:Math.atan2(-z,rise),intake:camLift(local,450),exhaust:camLift(local,270),local};}
+function offsets(p,t){const mid=scale(p.pull,p.id.startsWith('piston')?1.77:p.id==='head'?.72:p.id==='crank'?.64:.52), k=.47;
+ return t<k?mix(Z,mid,ease(t/k)):mix(mid,p.park,ease((t-k)/(1-k)));}
+function displayedT(p){
+ if(view==='explode')return p.id==='block'?0:1;
+ if(drag?.kind==='part'&&p===drag.p&&drag.progress>0)return drag.removing?drag.progress:1-drag.progress;
+ return p.t;
+}
+function offsetOf(p){return offsets(p,displayedT(p));}
+function valveExtraction(which,side,t){
+ const u=ease(lim(t/.54,0,1)),v=ease(lim((t-.54)/.46,0,1));
+ const s=(which==='disc'||which==='stem'?- .751:.490)*u;
+ return [0,s*VALVE_NY,s*side*VALVE_NZ-2.25*v];
+}
+function pose(p,g,states){
+ const off=p.id==='valves'?add(offsetOf(P.head),valveExtraction(g.valve,g.side,displayedT(p))):offsetOf(p), mo=g.motion, a=view==='motion'?degrees*PI/180:0;
+ let pos=g.pos,angles=g.angles,stretch=1;
+ if(mo){const s=states[mo.i%4];switch(mo.kind){
+  case 'piston':pos=add(pos,[0,s.pistonY,0]);break;
+  case 'rod':{const y=pos[1],z=pos[2],r=s.rodAngle;pos=[pos[0],s.crankY+y*cos(r)-z*sin(r),s.crankZ+y*sin(r)+z*cos(r)];angles=add(angles,[r,0,0]);break;}
+  case 'camLobe':angles=add(angles,[a/2,0,0]);break;
+  case 'intake':case 'exhaust':pos=add(pos,[0,-s[mo.kind]*VALVE_NY,-s[mo.kind]*g.side*VALVE_NZ]);break;
+  case 'intakeSpring':case 'exhaustSpring':{const k=mo.kind.replace('Spring',''),shrink=s[k];
+   pos=add(pos,[0,-shrink*.5*VALVE_NY,-shrink*.5*g.side*VALVE_NZ]);stretch=1-shrink/SPRING_LENGTH;break;}
+  case 'crank':{const y=pos[1],z=pos[2];pos=[pos[0],y*cos(a)-z*sin(a),y*sin(a)+z*cos(a)];angles=add(angles,[a,0,0]);break;}
+  case 'sprocket':{const w=wheel[mo.i],b=a/(mo.i?2:1),y=pos[1]-w.y,z=pos[2]-w.z;pos=[pos[0],w.y+y*cos(b)-z*sin(b),w.z+y*sin(b)+z*cos(b)];angles=add(angles,[b,0,0]);break;}
+  case 'chainlink':{const {at,rot}=trackAt((mo.i+a*wheel[0].teeth/TAU)*trackLen/trackN);pos=[pos[0],...at];angles=[rot,0,0];break;}
+ }}
+ const poseMatrix=mat(add(pos,off),angles);if(stretch!==1)for(let i=4;i<7;i++)poseMatrix[i]*=stretch;return poseMatrix;
+}
+function viewMatrix(){
+ const {yaw,pitch,distance,target}=cam;eye=add(target,scale([sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)],distance));
+ const z=unit(sub(eye,target)),x=unit(cross([0,1,0],z)),y=cross(z,x);
+ const v=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];
+ const f=1/Math.tan(PI*36/360),ar=viewWidth/viewHeight,n=.15,q=85;
+ return multiply([f/ar,0,0,0,0,f,0,0,0,0,(q+n)/(n-q),-1,0,0,2*q*n/(n-q),0],v);
+}
+function project([x,y,z]){const m=vp,w=x*m[3]+y*m[7]+z*m[11]+m[15]; return [(1+(x*m[0]+y*m[4]+z*m[8]+m[12])/w)*viewWidth/2,(1-(x*m[1]+y*m[5]+z*m[9]+m[13])/w)*viewHeight/2];}
+function anchors(p){let a=p.anchor;if(p.id.startsWith('piston')){const i=+p.id.at(-1),s=kinematics(i,view==='motion'?degrees:0);a=[X[i],s.pistonY+.06,.43];}
+ if(p.id.startsWith('cap')){const i=+p.id.at(-1),s=kinematics(i,view==='motion'?degrees:0);a=[X[i],s.crankY-.20,s.crankZ+.23];}
+ if(p.id==='valves')a=add(a,offsetOf(P.head));return a;
+}
+let gl=null, program=null, locations=null, pickBuffer=null, pickColor=null, pickDepth=null, bufferWidth=0,bufferHeight=0;
+const grid=M();for(let i=-12;i<=12;i++){grid.v.push(i,0,-8,0,1,0,i,0,8,0,1,0);if(Math.abs(i)<=8)grid.v.push(-12,0,i,0,1,0,12,0,i,0,1,0);}
+const flash=cylMesh(.119,.055,16);
+function createGL(){
+ gl=canvas.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)throw Error('WebGL unavailable');
+ const vs=`attribute vec3 aPos;attribute vec3 aNorm;uniform mat4 uModel,uVP;varying vec3 vP,vN;void main(){vec4 p=uModel*vec4(aPos,1.0);vP=p.xyz;vN=mat3(uModel)*aNorm;gl_Position=uVP*p;}`;
+ const fs=`precision mediump float;uniform vec3 uColor,uEye;uniform float uMode,uSelect,uAlpha;varying vec3 vP,vN;
+ void main(){if(uMode>1.5){gl_FragColor=vec4(uColor,1.0);return;}if(uMode>.5){gl_FragColor=vec4(uColor,uAlpha);return;}
+ vec3 n=normalize(vN),v=normalize(uEye-vP),l=normalize(vec3(-.45,.85,.63)),r=normalize(vec3(.8,.48,-.55));
+ float k=max(dot(n,l),0.0),f=max(dot(n,r),0.0),spec=pow(max(dot(n,normalize(l+v)),0.0),34.0),edge=pow(1.0-max(dot(n,v),0.0),3.0);
+ vec3 c=uColor*(.42+.67*k+.27*f)+vec3(.68,.82,.99)*(.24*spec+.11*edge*f);
+ c=mix(c,c*.57+vec3(.57,.32,.13)*(.37+.35*k)+vec3(.15,.07,.03)*edge,uSelect);
+ gl_FragColor=vec4(c,uAlpha);}`;
+ function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+ program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ locations=Object.fromEntries(['uModel','uVP','uColor','uEye','uMode','uSelect','uAlpha'].map(k=>[k,gl.getUniformLocation(program,k)]));
+ locations.pos=gl.getAttribLocation(program,'aPos');locations.norm=gl.getAttribLocation(program,'aNorm');
+ gl.enableVertexAttribArray(locations.pos);gl.enableVertexAttribArray(locations.norm);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+}
+function resize(){const r=stage.getBoundingClientRect(),dpr=Math.min(1.65,devicePixelRatio||1);viewWidth=Math.max(1,r.width);viewHeight=Math.max(1,r.height);
+ const w=Math.round(viewWidth*dpr),h=Math.round(viewHeight*dpr);if(canvas.width===w&&canvas.height===h)return;canvas.width=w;canvas.height=h;}
+function partVisible(p,isCut){if(solo)return p.id===selected;
+ return !isCut||!cutHidden.has(p.id)||p.t>.01;}
+function draw(pick=false){
+ if(!gl)return;
+ resize();vp=viewMatrix();const W=canvas.width,H=canvas.height;
+ if(pick){if(!pickBuffer||W!==bufferWidth||H!==bufferHeight){
+  if(pickBuffer){gl.deleteFramebuffer(pickBuffer);gl.deleteTexture(pickColor);gl.deleteRenderbuffer(pickDepth);}
+  bufferWidth=W;bufferHeight=H;pickBuffer=gl.createFramebuffer();pickColor=gl.createTexture();pickDepth=gl.createRenderbuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,pickBuffer);gl.bindTexture(gl.TEXTURE_2D,pickColor);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,pickColor,0);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,pickDepth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,H);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,pickDepth);
+ }else gl.bindFramebuffer(gl.FRAMEBUFFER,pickBuffer);
+ }else gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ const {uVP,uEye,uMode,uModel,uColor,uSelect,uAlpha,pos,norm}=locations;
+ gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uVP,false,vp);gl.uniform3fv(uEye,eye);
+ function render(g,model,rgb,form,hi=0,alpha=1,mode=gl.TRIANGLES){
+  if(!g.gpu){g.gpu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,g.gpu);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.v),gl.STATIC_DRAW);}else gl.bindBuffer(gl.ARRAY_BUFFER,g.gpu);
+  gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(norm,3,gl.FLOAT,false,24,12);
+  gl.uniformMatrix4fv(uModel,false,model);gl.uniform3fv(uColor,rgb);gl.uniform1f(uMode,form);gl.uniform1f(uSelect,hi);gl.uniform1f(uAlpha,alpha);gl.drawArrays(mode,0,g.v.length/6);
+ }
+ if(!pick&&!solo){gl.enable(gl.BLEND);gl.depthMask(false);const y=view==='explode'||removed.has('crank')||removed.has('pan')?-3.08:-1.47;
+  render(grid,mat([0,y,0]),[.39,.65,.79],1,0,.15,gl.LINES);gl.depthMask(true);gl.disable(gl.BLEND);}
+ if(pick)gl.disable(gl.DITHER);
+ const isCut=(view==='section'||view==='motion')&&!solo,states=X.map((x,i)=>kinematics(i,view==='motion'?degrees:0));
+ for(const p of data){if(!partVisible(p,isCut))continue;const rgb=[p.index/255,0,0],hi=p.id===selected?.8:0;
+  for(const g of p.meshes){const doCut=isCut&&p.t<.025;if((g.front||g.solid)&&doCut||g.onlyCut&&!doCut)continue;
+   render(g.m,pose(p,g,states),pick?rgb:g.color,pick?2:0,hi);
+  }
+ }
+ if(pick){gl.enable(gl.DITHER);return;}
+ if(view==='motion'&&!solo)states.forEach((s,i)=>{if(s.local<24)render(flash,mat([X[i],2.47,0]),[1,.59,.18],1);});
+ drawOverlay();
+}
+function pickAt(clientX,clientY){if(!gl)return null;const r=canvas.getBoundingClientRect(),x=(clientX-r.left)/r.width,y=(clientY-r.top)/r.height;if(x<0||x>=1||y<0||y>=1)return null;
+ draw(true);const px=new Uint8Array(4);gl.readPixels(Math.min(canvas.width-1,Math.floor(x*canvas.width)),Math.max(0,canvas.height-1-Math.floor(y*canvas.height)),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ return data[px[0]-1]||null;
+}
+const svg=$('overlay');
+const markers=X.map((_,i)=>{const a=document.createElement('span');a.className='marker';a.textContent=i+1;$('cylmarks').append(a);return a;});
+function drawOverlay(){
+ const a=active(), showPath=(!solo&&view!=='motion'&&view!=='explode'&&a.id!=='block'&&partVisible(a,view==='section')&&!why(a.id,!removed.has(a.id)))||drag?.kind==='tray';
+ const clampPoint=([x,y])=>[Math.round(lim(x,17,viewWidth-17)),Math.round(lim(y,30,viewHeight-36))];
+ const anchor=anchors(a), from=clampPoint(project(anchor)), parked=clampPoint(project(add(anchor,a.park)));
+ const mid=clampPoint(project(add(anchor,scale(a.pull,a.id.startsWith('piston')?1.77:.73))));
+ let markup='';
+ if(showPath){const out=removed.has(a.id),start=out?parked:from,end=out?from:parked;
+  markup=`<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#76e6df"/></marker></defs><polyline points="${start.join(',')} ${mid.join(',')} ${end.join(',')}" fill="none" stroke="#76e6df" stroke-width="1.6" stroke-dasharray="5 6" marker-end="url(#arrowhead)" opacity=".84"/><circle cx="${from[0]}" cy="${from[1]}" r="${out?14:4}" fill="none" stroke="#76e6df" stroke-width="1.2"/><circle cx="${parked[0]}" cy="${parked[1]}" r="4" fill="none" stroke="#76e6df" stroke-width="1.2"/>`;
+  if(drag?.kind==='tray')markup+=`<circle cx="${from[0]}" cy="${from[1]}" r="27" fill="#76e6df30" stroke="#76e6df" stroke-width="2"/>`;
+ }
+ if(svg.innerHTML!==markup)svg.innerHTML=markup;
+ for(let i=0;i<4;i++){const y=view==='motion'||view==='section'||removed.has('head')||view==='explode'?2.41:4.13;
+  const v=project([X[i],y,view==='motion'?.53:.12]),m=markers[i];m.hidden=solo||v[0]<13||v[0]>viewWidth-13||v[1]<22||v[1]>viewHeight-21;
+  m.classList.toggle('hot',view==='motion'&&mapPhase(i,degrees)<180);if(!m.hidden)m.style.transform=`translate(${v[0]-11}px,${v[1]-11}px)`;
+ }
+}
+function why(id,removing){if(id==='block')return '缸体是本实验的安装基座，不从操作台拆出。';
+ if(removing){const missing=P[id].deps.filter(d=>!removed.has(d));return missing.length?'先拆出 '+missing.map(d=>P[d].short).join('、')+'。':'';}
+ const missing=data.filter(q=>q.deps.includes(id)&&removed.has(q.id));return missing.length?'先装回 '+missing.map(q=>q.short).join('、')+'。':'';
+}
+function guidePart(){const out=direction==='remove';return (out?order:[...order].reverse()).find(id=>out!==removed.has(id)&&!why(id,out));}
+function message(s){lastFeedback=s;$('feedback').textContent=s;}
+function mode(next,silent=false){
+ if(next==='motion'&&removed.size){message('请先装回全部零件，或按「复位」，再观察机构运动。');return false;}
+ solo=false;view=next;playMotion=false;drag=null;cleanCursor();
+ cam.target=[next==='explode'?-.37:-.12,next==='explode'?1.52:1.28,0];
+ cam.distance=next==='explode'?fitDistance(17.2):fitDistance(next==='motion'?11.7:11.9);
+ if(next==='motion'||next==='section'){cam.yaw=next==='motion'?-.24:-.36;cam.pitch=next==='motion'?.36:.38;}
+ if(!silent)message(next==='explode'?'预览只改变展示，不计入拆卸进度。':next==='section'?'剖视会隐藏部分外壳，不计入拆卸进度。':'');
+ update();return true;
+}
+function fitDistance(d){const ar=stage.clientWidth/Math.max(1,stage.clientHeight);return d*Math.max(1,1.30/Math.max(.62,ar));}
+function choose(id,feedback=true){if(!P[id])return;selected=id;if(solo)centerPart();
+ if(feedback){const p=P[id],out=removed.has(id),blocked=why(id,!out);
+  message(view==='motion'?'正在观察工作原理；回到结构模式可以拆装。':blocked||(!partVisible(p,view==='section')?'此件在剖视中已隐藏。可切回结构视图、单看或通过按钮操作。':out?'已拆出。可拖回原位，或点「装回所选件」。': '沿青色路径拖动，或点「拆出所选件」。'));
+ }update();}
+function setPart(p,to,from=p.t){p.t=from;p.from=from;p.to=to;p.started=performance.now();if(reduced)p.t=to;}
+function work(id,removing= !removed.has(id),from=null){const p=P[id];if(!p||removing===removed.has(id))return false;
+ if(view==='motion'){message('请先退出运动原理，再操作零件。');return false;}
+ const blocked=why(id,removing);if(blocked){message(blocked);return false;}
+ if(view==='explode')mode('normal',true);
+ history.push(snapshot());selected=id;direction=removing?'remove':'install';
+ if(removing)removed.add(id);else removed.delete(id);setPart(p,removing?1:0,from??p.t);
+ if(solo)centerPart(true);else if(removing){cam.distance=Math.max(cam.distance,fitDistance(removed.size>9?16.2:14.8));cam.target=[-.24,removed.size>9?1.68:2.09,0];}
+ message(`${p.name}已${removing?'拆出':'装回'}。${removing&&removed.size===order.length?' 可切换装配方向，将整机恢复。':!removing&&!removed.size?' 已恢复整机，可以查看运动原理。':''}`);
+ update();return true;
+}
+function resetModel(){removed.clear();history.length=0;for(const p of data){p.t=0;p.to=0;}
+ selected='coils';direction='remove';degrees=0;cam.yaw=presets.iso[0];cam.pitch=presets.iso[1];mode('normal',true);message('整机已复位。');setAngle(0);}
+function undoStep(){if(!history.length||view==='motion')return;const h=history.pop();const prior=new Set(h.ids);for(const p of data)if(prior.has(p.id)!==removed.has(p.id))setPart(p,prior.has(p.id)?1:0);
+ removed.clear();for(const id of prior)removed.add(id);selected=h.selected;direction=h.direction;
+ if(solo)centerPart(true);message('已撤销上一步。');update();}
+function setAngle(d){degrees=lim(+d,0,720);const value=Math.round(degrees);$('angle').value=value;$('angle-out').textContent=value+'°';
+ for(const s of $('fireline').children){const i=+s.dataset.i,c=mapPhase(i,degrees);s.classList.toggle('hot',c<180);s.title=`${i+1} 缸 · ${['做功','排气','进气','压缩'][Math.floor(c/180)]}`;}
+ schedule();}
+function centerPart(trackTarget=false){const p=active(),wide=!/^(cap|piston|fly)/.test(p.id)&&p.id!=='guard';cam.target=add(anchors(p),trackTarget&&removed.has(p.id)?p.park:offsetOf(p));
+ cam.distance=fitDistance(wide?10.0:p.id.startsWith('piston')?6.0:4.8);}
+function toggleSolo(){solo=!solo;if(solo){centerPart();message('单看所选件。可继续旋转、缩放或更换零件。');}else{cam.target=[-.12,1.30,0];cam.distance=fitDistance(view==='explode'?17.2:11.9);message('已返回整机视图。');}update();}
+function setCamera(name){[cam.yaw,cam.pitch]=presets[name];if(!solo){const timing=name==='timing'&&view!=='explode';cam.target=[timing?-1.14:-.12,view==='explode'?1.65:timing?1.68:1.26,0];cam.distance=fitDistance(view==='explode'?17.2:removed.size>=3?14.6:timing?10.6:11.9);}schedule();}
+function update(){const a=active(),out=removed.has(a.id),next=guidePart(), pct=Math.round(removed.size/order.length*100);
+ $('count').textContent=`${String(removed.size).padStart(2,'0')} / ${order.length} 已拆`; $('bar').style.width=pct+'%';$('bar').parentElement.setAttribute('aria-valuenow',pct);
+ $('direction').textContent=direction==='remove'?'方向 · 拆卸':'方向 · 装配';$('guide').disabled=!next||view==='motion';
+ $('guide-note').replaceChildren();const emphasis=document.createElement('b');emphasis.textContent=next?P[next].name:direction==='remove'?'拆卸完成':'装配完成';
+ $('guide-note').append(next?(direction==='remove'?'建议下一步拆出 ':'建议下一步装回 '):'',emphasis,next?'。也可在满足依赖时选其他零件。':'。可切换方向继续操作。');
+ $('part-id').textContent='PART '+String(a.index).padStart(2,'0')+(out?' / 已拆出':a.id==='block'?' / 基座':' / 已安装');
+ $('part-title').textContent=a.name;$('part-location').textContent=a.loc;$('part-function').textContent=a.fn;$('part-fit').textContent=a.fit;$('part-theory').textContent=a.theory;
+ $('part-links').replaceChildren(...a.links.map(ref=>{const link=document.createElement('a');link.href=refPage+'#'+ref;link.textContent=ref+' '+references[ref]+' ↗';return link;}));
+ $('action').textContent=out?'装回所选件':'拆出所选件';$('action').disabled=a.id==='block'||view==='motion';$('undo').disabled=!history.length||view==='motion';
+ $('focus').setAttribute('aria-pressed',solo);$('focus').textContent=solo?'返回整机':'单看';
+ for(const k of ['normal','section','explode','motion'])$(k).setAttribute('aria-pressed',view===k);
+ $('motion-controls').hidden=view!=='motion';$('motion-play').setAttribute('aria-pressed',playMotion);$('motion-play').textContent=playMotion?'暂停':'播放';
+ $('stage-name').textContent=(solo?'PART VIEW / 单件观察':sceneModes[view]);
+ $('stage-tip').textContent=view==='motion'?'拖动滑杆观察 720° 循环 · 橙色缸号表示做功冲程':view==='explode'?'爆炸预览不改变装配状态 · 点零件看说明':'拖动空白旋转 · 滚轮或双指缩放 · 选中零件后可沿箭头拖动';
+ for(const p of data){const b=p.button; b.classList.toggle('out',removed.has(p.id));b.setAttribute('aria-pressed',selected===p.id);b.setAttribute('aria-label',p.name+(removed.has(p.id)?'，已拆出':'') );}
+ $('tray').textContent=removed.size?`已入托盘 ${removed.size} 组。按住虚线零件并拖到模型高亮的安装位。`:'托盘暂空。拆出的零件会保留在场景与托盘中。';
+ schedule();
+}
+function schedule(){dirty=true;if(!frame)frame=requestAnimationFrame(tick);}
+function tick(now){frame=0;let animate=false;const dt=Math.min(now-(previousTime||now),55);previousTime=now;
+ for(const p of data)if(p.t!==p.to){const t=lim((now-p.started)/650,0,1);p.t=t>=1?p.to:p.from+(p.to-p.from)*ease(t);animate=true;}
+ if(playMotion&&view==='motion'){setAngle((degrees+dt*.095)%720);animate=true;}
+ if(dirty||animate){dirty=false;draw();}
+ if(animate&&!frame)frame=requestAnimationFrame(tick);
+}
+function cleanCursor(){canvas.classList.remove('orbit','moving','part');}
+function rel(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+const fingers=new Map();
+let ignoreClickUntil=0;
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==0&&e.button!==2&&e.pointerType!=='touch')return;
+ const c=[e.clientX,e.clientY];fingers.set(e.pointerId,c);canvas.setPointerCapture(e.pointerId);
+ if(fingers.size>1){const [a,b]=fingers.values();drag={kind:'pinch',spread:length(sub(a,b)),base:cam.distance};return;}
+ if(!gl||drag?.kind==='tray')return;
+ const p=e.button===2?null:pickAt(...c);drag={kind:'pending',p,c,prev:c,id:e.pointerId,removing:p&&!removed.has(p.id),progress:0};
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!fingers.has(e.pointerId)||!drag)return;
+ const c=[e.clientX,e.clientY];fingers.set(e.pointerId,c);
+ if(drag.kind==='pinch'){if(fingers.size>1){const [a,b]=fingers.values();cam.distance=lim(drag.base*drag.spread/Math.max(14,length(sub(a,b))),3.6,40);schedule();}return;}
+ if(drag.id!==e.pointerId)return;
+ const d=sub(c,drag.c);
+ if(drag.kind==='pending'&&length(d)>=6){const p=drag.p,out=drag.removing;
+  if(p&&p.id===selected&&!solo&&view!=='motion'&&view!=='explode'){
+   const blocked=why(p.id,out);if(blocked){drag.kind='blocked';message(blocked);return;}
+   if(Math.abs(p.t-(out?0:1))>.05){drag.kind='blocked';return;}
+   const anchor=anchors(p),first=project(anchor),end=project(add(anchor,p.park)), mid=project(add(anchor,scale(p.pull,.78)));
+   const candidates=out?[sub(mid,first),sub(end,first)]:[sub(mid,end),sub(first,end)];
+   drag.vs=candidates.filter(x=>length(x)>12).map(unit);if(!drag.vs.length)drag.vs=[out?[0,-1]:[0,1]];
+   drag.kind='part';canvas.classList.add('moving');message(out?'沿拆出路径拖动，松开后停入托盘。':'沿装回方向拖动，将零件送回安装位。');
+  }else{drag.kind='orbit';canvas.classList.add('orbit');}
+ }
+ if(drag.kind==='part'){const a=Math.max(...drag.vs.map(v=>dot(d,v)));drag.progress=lim(a/Math.max(47,Math.min(86,viewHeight*.14)),0,1);schedule();}
+ else if(drag.kind==='orbit'){const delta=sub(c,drag.prev);cam.yaw-=delta[0]*.0085;cam.pitch=lim(cam.pitch+delta[1]*.0085,-1.48,1.49);schedule();}
+ drag.prev=c;
+});
+function endPointer(e,cancel=false){fingers.delete(e.pointerId);if(!drag)return;const q=drag;
+ if(q.kind==='pinch'){if(!fingers.size){drag=null;cleanCursor();}return;}
+ if(q.id!==e.pointerId)return;drag=null;cleanCursor();
+ if(!cancel&&q.kind==='pending'&&q.p)choose(q.p.id);
+ if(q.kind==='part'){
+   const from=q.removing?q.progress:1-q.progress;
+   if(!cancel&&q.progress>=.58)work(q.p.id,q.removing,from);
+   else{setPart(q.p,q.removing?0:1,from);message('零件未到目标位置，已回到起点。');schedule();}
+ }schedule();}
+canvas.addEventListener('pointerup',e=>endPointer(e));canvas.addEventListener('pointercancel',e=>endPointer(e,true));canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('wheel',e=>{e.preventDefault();cam.distance=lim(cam.distance*Math.exp(e.deltaY*.0011),3.6,40);schedule();},{passive:false});
+canvas.addEventListener('keydown',e=>{const d=.13;
+ switch(e.key){case 'ArrowLeft':cam.yaw+=d;break;case 'ArrowRight':cam.yaw-=d;break;case 'ArrowUp':cam.pitch=lim(cam.pitch+d,-1.48,1.49);break;case 'ArrowDown':cam.pitch=lim(cam.pitch-d,-1.48,1.49);break;case '+':case '=':cam.distance=lim(cam.distance*.91,3.6,40);break;case '-':cam.distance=lim(cam.distance*1.10,3.6,40);break;case ' ':work(selected);break;default:return;}
+ e.preventDefault();schedule();});
+function onTrayButton(p){const b=p.button;
+ b.addEventListener('pointerdown',e=>{if(!gl||!removed.has(p.id)||view==='motion'||view==='explode'||e.button!==0)return;
+  if(solo){solo=false;cam.target=[-.12,1.4,0];cam.distance=fitDistance(13.7);}
+  choose(p.id,false);drag={kind:'trayPending',id:e.pointerId,p,origin:[e.clientX,e.clientY]};b.setPointerCapture(e.pointerId);});
+ b.addEventListener('pointermove',e=>{
+  const q=drag;if(!q||q.id!==e.pointerId||!q.kind.startsWith('tray'))return;
+  if(q.kind==='trayPending'&&length(sub([e.clientX,e.clientY],q.origin))>8){q.kind='tray';message(why(p.id,false)||'拖到模型中的青色安装位，松开即可吸附。');schedule();}
+ });
+ function finish(e,cancel=false){const q=drag;if(!q||q.id!==e.pointerId||!q.kind.startsWith('tray'))return;
+  drag=null;if(q.kind==='tray'){
+   ignoreClickUntil=performance.now()+350;const dest=project(anchors(p)),here=rel(e);
+   if(!cancel&&length(sub(here,dest))<42)work(p.id,false);
+   else message('未对准这个零件的安装位。可重试，也可点「装回所选件」。');
+  }schedule();}
+ b.addEventListener('pointerup',e=>finish(e));b.addEventListener('pointercancel',e=>finish(e,true));
+}
+for(const p of data){const b=document.createElement('button');p.button=b;b.type='button';b.textContent=p.short;b.dataset.part=p.id;if(p.id==='block')b.classList.add('base');
+ b.addEventListener('click',()=>{if(performance.now()>=ignoreClickUntil)choose(p.id);});onTrayButton(p);$('part-list').append(b);}
+for(const i of [0,2,3,1]){const s=document.createElement('span');s.dataset.i=i;s.textContent=(i+1)+'缸';$('fireline').append(s);}
+for(const k of ['normal','section','explode','motion'])$(k).addEventListener('click',()=>mode(k));
+for(const v of document.querySelectorAll('[data-view]'))v.addEventListener('click',()=>setCamera(v.dataset.view));
+$('direction').addEventListener('click',()=>{direction=direction==='remove'?'install':'remove';message('已切换到'+(direction==='remove'?'拆卸':'装配')+'引导。');update();});
+$('guide').addEventListener('click',()=>{const p=guidePart();if(p)work(p,direction==='remove');});
+$('action').addEventListener('click',()=>work(selected));$('undo').addEventListener('click',undoStep);$('focus').addEventListener('click',toggleSolo);$('reset').addEventListener('click',resetModel);
+$('angle').addEventListener('input',e=>{playMotion=false;setAngle(e.target.value);update();});
+$('motion-play').addEventListener('click',()=>{playMotion=!playMotion;previousTime=performance.now();update();});
+if('ResizeObserver' in window)new ResizeObserver(schedule).observe(stage);else window.addEventListener('resize',schedule);
+try{createGL();}catch(e){console.warn(e.message);gl=null;$('model-error').hidden=false;}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;$('model-error').hidden=false;});
+const ref=decodeURIComponent(location.hash.slice(1));if(Object.hasOwn(references,ref))$('return').href=refPage+'#'+ref;
+const entry={'1.2.1':'piston0','1.2.2':'piston0','1.2.3':'crank','1.2.4':'fly','1.2.5':'in','1.2.6':'block','1.2.7':'plugs','1.2.8':'pan','2.1.1':'crank','2.1.6':'piston0','4.1.4':'ex','6.3.2':'main'};
+cam.distance=fitDistance(cam.distance);setAngle(0);if(entry[ref]){selected=entry[ref];if(['piston0','crank','in','ex','main'].includes(selected))mode('section',true);else update();}else update();
+</script>
+<script id="course-return-context">
+(function () {
+  const destination = document.getElementById('course-back');
+  const from = location.hash.slice(1);
+  const launchedFrom = ["1.1.1","1.1.2","1.1.3","1.1.4","1.1.5","1.1.6","1.1.7","1.1.8","1.2.1","1.2.2","1.2.3","1.2.4","1.2.5","1.2.6","1.2.7","1.2.8","1.3.1","1.3.2","1.3.3","10.1.1","10.1.2","10.2.1","10.2.2","10.2.3","10.2.4","10.2.5","11.1.1","11.1.2","11.1.3","11.1.4","11.1.5","11.1.6","11.1.7","11.2.1","11.2.2","11.2.3","11.2.4","11.2.5","11.2.6","11.2.7","11.3.1","11.3.2","11.3.3","11.3.4","11.3.5","11.3.6","11.3.7","11.4.1","11.4.2","11.4.3","11.4.4","11.4.5","11.4.6","11.4.7","11.5.1","11.5.2","11.5.3","11.5.4","11.5.5","11.5.6","11.5.7","11.6.1","11.6.2","11.6.3","11.6.4","11.6.5","11.6.6","11.6.7","11.7.1","11.7.2","11.7.3","11.7.4","11.7.5","11.7.6","11.7.7","2.1.1","2.1.2","2.1.3","2.1.4","2.1.5","2.1.6","2.1.7","2.1.9","2.2.1","2.2.2","2.2.3","2.2.4","2.2.5","2.2.6","2.2.8","2.2.9","2.3.1","2.3.10","2.3.2","2.3.3","2.3.4","2.3.5","2.3.6","2.3.7","2.3.9","3.1.1","3.1.10","3.1.11","3.1.12","3.1.13","3.1.14","3.1.15","3.1.16","3.1.17","3.1.18","3.1.19","3.1.2","3.1.20","3.1.3","3.1.4","3.1.5","3.1.6","3.1.7","3.1.8","3.1.9","3.2.1","3.2.10","3.2.11","3.2.2","3.2.3","3.2.4","3.2.5","3.2.6","3.2.7","3.2.8","3.2.9","3.3.1","3.3.2","3.3.3","3.3.4","3.3.5","3.3.6","3.3.9","4.1.1","4.1.2","4.1.3","4.1.4","4.1.5","4.1.6","4.1.8","4.2.1","4.2.10","4.2.2","4.2.3","4.2.4","4.2.5","4.2.6","4.2.7","4.2.8","4.2.9","4.3.1","4.3.2","4.3.3","4.3.4","4.3.5","4.4.1","4.4.10","4.4.11","4.4.12","4.4.13","4.4.14","4.4.15","4.4.16","4.4.17","4.4.18","4.4.19","4.4.2","4.4.3","4.4.4","4.4.5","4.4.6","4.4.7","4.4.8","4.4.9","5.1.1","5.1.2","5.1.3","5.1.4","5.2.1","5.2.2","5.2.3","5.2.4","5.2.6","5.3.1","5.4.1","5.4.2","5.4.3","5.4.4","6.1.1","6.1.2","6.1.3","6.1.4","6.1.5","6.1.6","6.2.1","6.2.2","6.3.1","6.3.2","6.3.3","6.4.1","6.4.2","7.1.1","7.1.2","7.1.3","7.1.4","7.1.5","7.1.6","7.1.7","7.1.8","7.2.1","7.2.2","8.1.1","8.1.2","8.1.3","8.1.4","8.1.5","8.1.6","8.1.7","8.2.1","8.2.2","8.2.3","8.2.4","8.2.5","9.1.1","9.1.2","9.2.1","9.2.2","9.2.3","9.2.4","9.3.1","9.3.2","9.3.5","9.3.6","P1.1","P2.1","P2.2","P3.1","P3.2","P4.1","P4.2","P5.1","P5.2","P6.1","P6.2","P7.1","P7.2","P7.3","P7.4","P7.5","P7.6","P8.1","P8.2","P8.3","P8.4","P8.5","P8.6"].includes(from);
+  const prior = document.querySelector('#return, #return-link, .cover .return, .mast a, .masthead a, .crumb .standalone-nav, .top .standalone-nav');
+  function sync() {
+    if (launchedFrom) destination.href = '动力机械热动力学_交互知识图谱.html#' + from;
+    else if (prior && prior.getAttribute('href')?.startsWith('动力机械热动力学_交互知识图谱.html#')) destination.href = prior.getAttribute('href');
+  }
+  sync();
+  destination.addEventListener('focus',sync);
+  destination.addEventListener('click',sync);
+})();
+</script>
+<dialog id="course-qa-dialog" aria-label="图谱问答"><button class="qa-dialog-close" type="button" id="course-qa-close" aria-label="关闭图谱问答">关闭</button></dialog>
+<script id="course-qa-panel">
+(() => {
+  const trigger=document.getElementById('course-qa-entry');
+  const dialog=document.getElementById('course-qa-dialog');
+  if(!trigger||typeof dialog?.showModal!=='function') return;
+  const close=document.getElementById('course-qa-close');
+  let frame=null;
+  function currentPoint() {
+    const pattern=/^(?:P\d+\.\d+|\d+\.\d+\.\d+)$/i;
+    const address=location.hash.slice(1);
+    if(pattern.test(address)) return address;
+    const back=document.getElementById('course-back')?.getAttribute('href')||'';
+    const fallback=back.split('#')[1];
+    if(pattern.test(fallback||'')) return fallback;
+    const panel=document.getElementById('reading-panel');
+    const label=panel&&!panel.hidden?panel.querySelector('.kicker')?.textContent?.split(' · ')[0]:'';
+    return pattern.test(label||'')?label:'';
+  }
+  trigger.addEventListener('click',e=>{
+    if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey) return;
+    e.preventDefault();
+    const point=currentPoint();
+    if(!frame) {
+      frame=document.createElement('iframe');
+      frame.title='动力机械热动力学图谱问答';
+      frame.src=trigger.getAttribute('href')+(point?'?point='+encodeURIComponent(point):'');
+      dialog.append(frame);
+    } else frame.contentWindow?.postMessage({type:'course:qa-context',id:point},'*');
+    if(!dialog.open) dialog.showModal();
+  });
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>trigger.focus());
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog) return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();
+  });
+  window.addEventListener('message',e=>{
+    if(dialog.open&&frame&&e.source===frame.contentWindow&&e.data?.type==='course:qa-close') dialog.close();
+  });
+})();
+</script>
+
+</body></html>

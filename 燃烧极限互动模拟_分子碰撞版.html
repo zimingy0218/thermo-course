@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从火三角到燃烧极限｜动力机械热动力学</title>
+<style>
+:root{color-scheme:dark;--base:#0d1623;--panel:#152131;--chamber:#081320;--stroke:#314359;--ink:#f0f5fd;--dim:#b5c5d8;--blue:#9cd9fb;--amber:#ffcf79;--red:#ff9e92;--mint:#a3e2dd}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:15px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}h1,h2,h3,p,figure,dl,dd{margin:0}button,input,select{font:inherit}a{color:var(--blue)}button{color:var(--ink);cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button,input,select{touch-action:manipulation}.hidden-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cover{background:radial-gradient(ellipse at 80% 0%,#27405a,transparent 58%),#132235;border-bottom:1px solid var(--stroke)}.wrap{max-width:1500px;margin:auto;padding:0 clamp(13px,3vw,42px)}.cover .wrap{min-height:112px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:13px;padding-bottom:14px}.tag{color:var(--blue);font-size:13px}.cover h1{font-size:clamp(26px,3.15vw,46px);font-weight:750;line-height:1.18;margin:3px 0 5px;letter-spacing:.02em}.cover p:last-child{color:var(--dim)}.return{font-size:13px;text-decoration:none;white-space:nowrap;border:1px solid #6488a8;border-radius:7px;padding:7px 11px}
+.lesson{display:grid;grid-template-columns:1fr 1.03fr;margin:14px 0 10px;border:1px solid var(--stroke);border-radius:10px;background:var(--panel);overflow:hidden}.lesson>div{padding:11px 15px;min-width:0}.lesson>div+div{border-left:1px solid var(--stroke)}.lesson h2,.panel h2{font-size:17px;line-height:1.35}.lesson p{color:var(--dim);font-size:13px;margin-top:4px}.triangle-area{display:flex;gap:12px;align-items:center}.triangle{width:125px;max-width:31%;height:78px;flex:none}.triangle polygon{fill:#253a51;stroke:#5e7691;stroke-width:1.2}.triangle text{font-size:11px;fill:var(--ink);text-anchor:middle}.triangle .heat{fill:var(--amber)}.triangle .fuel{fill:var(--blue)}.triangle .oxidant{fill:var(--red)}.triangle .absent{opacity:.33}.elements{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--dim)}.elements label{display:flex;align-items:center;gap:4px;cursor:pointer}.elements input{accent-color:var(--blue);width:15px;height:15px;margin:0}.ignition-label{color:var(--amber)}
+.preset-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}.btn{border:1px solid #4a607a;border-radius:7px;background:#1a2a3e;padding:6px 11px;min-height:34px;font-size:13px;white-space:nowrap}.btn:hover:enabled{background:#273b54}.btn[aria-pressed="true"]{background:#264b68;border-color:#8ac3ea;color:white}.primary{background:var(--amber);border-color:var(--amber);color:#202a38;font-weight:750}.primary:hover:enabled{background:#ffe2a6}.primary:disabled{background:#e2bf7b}.controls{display:flex;justify-content:space-between;align-items:center;gap:10px 15px;flex-wrap:wrap;padding:4px 0 12px}.sliders,.buttons{display:flex;align-items:center;gap:7px 9px;flex-wrap:wrap}.setting{display:grid;grid-template-columns:auto auto;gap:1px 9px;align-items:center;background:#142234;border:1px solid var(--stroke);border-radius:7px;padding:4px 9px;min-width:133px}.setting label{font-size:12px;color:var(--dim)}.setting output{font-weight:700;color:var(--blue);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}.setting input{grid-column:span 2;width:100%;margin:0;accent-color:#8bcbf3;height:13px}.speed{font-size:13px;color:var(--dim)}.speed select{padding:5px;background:#16283b;color:var(--ink);border:1px solid #4a607a;border-radius:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1.74fr) minmax(0,1fr);gap:12px;align-items:start}.panel{border:1px solid var(--stroke);background:var(--panel);border-radius:11px;min-width:0}.panel-head{display:flex;justify-content:space-between;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:10px 13px}.panel-head p{color:var(--dim);font-size:12px}.field{display:block;width:100%;height:auto;background:var(--chamber)}.vessel-frame{position:relative}.vessel-frame .badge{position:absolute;left:11px;top:9px;background:#12253bec;border:1px solid #54718d;padding:3px 8px;color:var(--dim);border-radius:6px;font-size:12px}.vessel-frame .badge[data-state="on"]{color:var(--amber);border-color:#c98339}.vessel-frame .badge[data-state="spread"]{color:var(--mint);border-color:#4b9b92}.legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 12px 5px;color:var(--dim);font-size:12px}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:9px;height:9px;border-radius:50%;display:inline-block;background:currentColor}.swatch.fuel{color:#dbebff}.swatch.oxidant{color:#ff8e83}.swatch.water{color:#8becf3}.swatch.radical{color:#b7a2ff}.swatch.energy{color:#ffbf63;box-shadow:0 0 7px #ffbf63}.status-text{font-size:13px;color:var(--dim);padding:5px 12px 10px;min-height:39px}.status-text strong{color:var(--ink)}
+.compound{height:auto;aspect-ratio:1.66 / 1;cursor:grab;touch-action:pan-y}.compound:active{cursor:grabbing}.reactionbar{padding:8px 10px 11px}.equation{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 9px;margin-bottom:5px}.equation strong{font-size:clamp(14px,1.45vw,21px);font-variant-numeric:tabular-nums}.equation span{color:var(--amber);font-size:12px}.steps{display:flex;justify-content:space-between;gap:4px;list-style:none;margin:7px 0;padding:0}.steps li{color:var(--dim);font-size:11px;padding:3px 2px;border-bottom:2px solid #40526c;flex:1;text-align:center}.steps li[aria-current="step"]{border-color:var(--amber);color:var(--amber);font-weight:700}.steptext{min-height:41px;color:var(--dim);font-size:12px}.review-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.review-actions .btn{font-size:12px;padding:5px 7px;min-height:30px}.replay-controls{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.metrics-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 10px 9px}.metrics-strip>div{padding:4px 8px;border:1px solid #314763;border-radius:6px;background:#102034}.metrics-strip dt{font-size:11px;color:var(--dim)}.metrics-strip dd{font-weight:750;font-size:16px;font-variant-numeric:tabular-nums}.conclusion{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;margin-bottom:12px}.note{padding:11px 13px}.note h2{font-size:16px;margin-bottom:4px}.note p{font-size:13px;color:var(--dim)}.sources{font-size:12px;color:var(--dim);padding-bottom:18px}.sources summary{cursor:pointer;color:var(--blue)}.sources p{margin-top:6px}
+@media(max-width:780px){.layout,.lesson{grid-template-columns:1fr}.lesson>div+div{border-left:0;border-top:1px solid var(--stroke)}.cover .wrap{gap:8px}.conclusion{grid-template-columns:1fr}.compound{max-height:320px}.buttons,.sliders{width:100%}}@media(max-width:430px){body{font-size:14px}.setting{min-width:126px}.panel-head{padding:8px}.metrics-strip{grid-template-columns:repeat(2,1fr)}.triangle{width:112px}.legend{gap:4px 9px}}
+.measurements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.chart-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 10px;padding:10px 12px 0}.chart-head h2{font-size:16px}.chart-head output{color:var(--amber);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.chart{display:block;width:100%;height:auto}.chart-foot{padding:0 12px 10px;color:var(--dim);font-size:12px}.series{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;list-style:none;margin:0;padding:0 12px 9px;font-size:12px;color:var(--dim)}.series li{display:flex;align-items:center;gap:4px;white-space:nowrap}.series i{width:12px;height:3px;background:var(--series-color);display:inline-block;border-radius:2px}.series output{font-variant-numeric:tabular-nums;color:var(--ink)}.region-line{display:flex;gap:4px 8px;flex-wrap:wrap;padding:0 12px 6px;font-size:12px;color:var(--dim)}.region-line strong{color:var(--ink)}.region-line .region-name{color:var(--amber)}
+@media(max-width:1000px){.measurements{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:660px){.measurements{grid-template-columns:1fr}}
+</style>
+<style id="course-edition-style">/* 课程页面共用的字体、颜色、导航和阅读层级。图中的颜色与线型由各物理模型定义。 */
+:root {
+  --course-font: "Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  --course-ink: #132e40;
+  --course-muted: #465f70;
+  --course-navy: #0c2839;
+  --course-teal: #076963;
+  --course-line: #c8d9df;
+  --course-paper: #f1f5f6;
+  --course-width: 1460px;
+  --course-pad: clamp(16px,3vw,44px);
+}
+.course-page { margin:0; padding:0; max-width:none; font:400 1rem/1.6 var(--course-font); -webkit-text-size-adjust:100%; font-variant-numeric:tabular-nums; }
+.course-page *, .course-page *::before, .course-page *::after { box-sizing:border-box; }
+.course-page [hidden] { display:none !important; }
+.course-page a { text-underline-offset:.18em; text-decoration-thickness:.085em; }
+.course-page :where(button, input, select, summary) { font-family:inherit; }
+.course-page :where(button:not(:disabled),select,summary) { cursor:pointer; }
+.course-page :where(a,button,input,select,summary,[tabindex]):focus-visible {
+  outline:3px solid #128a9a; outline-offset:3px; box-shadow:0 0 0 2px #fff;
+}
+.course-page :where(h1,h2,h3,h4,p,figcaption) { overflow-wrap:break-word; }
+.course-page :where(h1,h2,h3,h4) { text-wrap:pretty; }
+.course-page :where(input[type=range]) { accent-color:#0d837c; }
+.course-page .course-nav { background:var(--course-navy); color:#eff7f8; border-bottom:1px solid #325362; position:relative; z-index:2; }
+.course-nav-inner { width:min(100%,var(--course-width)); margin:auto; padding:0 var(--course-pad); min-height:53px; display:flex; align-items:stretch; gap:18px; justify-content:space-between; }
+.course-nav .course-brand, .course-nav .course-links a { display:inline-flex; align-items:center; color:#e3eef2; text-decoration:none; line-height:1.35; white-space:nowrap; }
+.course-nav .course-brand { gap:12px; font-size:1.03rem; font-weight:720; letter-spacing:.05em; }
+.course-mark { width:26px; height:23px; display:inline-flex; gap:3px; align-items:center; border-bottom:2px solid #78d4c8; }
+.course-mark i { width:4px; height:10px; background:#78d4c8; border-radius:1px; }
+.course-mark i:nth-child(2) { height:16px; } .course-mark i:nth-child(3) { height:12px; } .course-mark i:last-child { height:7px; }
+.course-nav .course-links { display:flex; align-items:stretch; gap:clamp(12px,2.1vw,30px); }
+.course-nav .course-links a { position:relative; padding:10px 1px; font-size:.88rem; }
+.course-nav .course-links a:hover, .course-nav .course-links a[aria-current] { color:#9ce2d8; }
+.course-nav .course-links a[aria-current]::after { content:""; position:absolute; inset:auto 1px 0; height:3px; background:#8cdace; }
+.course-nav .course-links .course-back { border-left:1px solid #48616e; align-self:center; padding:2px 0 2px 15px; }
+.course-skip { position:absolute; z-index:10; top:4px; left:8px; transform:translateY(-180%); padding:8px 14px; background:white; border-radius:4px; color:#073f57; }
+.course-skip:focus { transform:none; }
+.course-page main:focus { outline:0; }
+.course-page :where(h1,.hero h1,.intro h1,.top h1,.cover h1) { line-height:1.22; }
+.course-page.course-lesson, .course-page.course-index, .course-page.course-detail { background:var(--course-paper); }
+.course-page .course-context { margin:0 0 7px; display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; color:#326b70; font-size:.84rem; line-height:1.45; font-weight:680; letter-spacing:.03em; }
+.course-context span+span { border-left:1px solid #acc6c9; padding-left:14px; }
+.course-page .course-task { background:#f6fbfa; color:#183d43; border:1px solid #bad6d1; border-left:4px solid #238878; border-radius:8px; padding:11px 16px; display:flex; align-items:start; flex-wrap:wrap; gap:6px 20px; margin:0 0 15px; font-size:.94rem; line-height:1.65; }
+.course-task > p { flex:1 1 480px; margin:0; }
+.course-task b { color:#0b645a; font-size:.86rem; margin-right:.8em; }
+.course-task > details { flex:0 1 auto; margin:0; background:transparent; border:none; padding:0; }
+.course-task > details[open] { flex-basis:100%; }
+.course-task summary { color:#0b665d; font-weight:650; padding:0 3px; }
+.course-task details p { color:#234953; margin:.4em 0 .1em; padding-left:1em; border-left:2px solid #9cbeb9; }
+.course-lesson > .masthead, .course-lesson > .mast, .course-paper > header.top, .course-assembly .page > .course,
+.course-flame .cover .return, .course-detail .toolbar > a[href="index.html"] { display:none; }
+.course-page.course-lesson :is(main.wrap,main.shell,main.page), .course-flame .cover>.wrap {
+  width:min(100%,var(--course-width)); margin:0 auto; padding-left:var(--course-pad); padding-right:var(--course-pad);
+}
+.course-page.course-lesson :is(main.wrap,main.shell,main.page) { padding-top:0; padding-bottom:30px; }
+.course-page.course-lesson :is(.intro,.shell>.top,.cover>.wrap) { background:transparent; color:var(--course-ink); border:none; padding-top:21px; padding-bottom:13px; margin:0; min-height:0; }
+.course-page.course-lesson .cover { background:transparent; border:0; }
+.course-page.course-lesson :is(.intro h1,.shell>.top h1,.cover h1) {
+  color:var(--course-ink); font-size:clamp(1.65rem,2.8vw,2.45rem); font-weight:740; line-height:1.23; letter-spacing:.015em; margin:3px 0 5px;
+}
+.course-page.course-lesson :is(.intro p,.shell>.top p,.cover .wrap>div>p:last-child) { color:var(--course-muted); font-size:1rem; line-height:1.65; max-width:85ch; }
+.course-page.course-lesson .shell>.top { margin:0; }
+.course-page.course-lesson .intro .tag, .course-page.course-lesson .intro .ideal { background:#e3efed; border:1px solid #bfd4d0; color:#1a5e57; }
+.course-page.course-shell,.course-page.course-assembly,.course-page.course-flame { color-scheme:light; }
+.course-shell .shell>.grid, .course-shell .shell>.panel, .course-assembly .layout, .course-assembly .rack,
+.course-flame main.wrap>:is(.lesson,.controls,.layout,.measurements,.conclusion) { color-scheme:dark; }
+.course-flame .preset-line, .course-flame .buttons { color:var(--ink); }
+.course-shell .shell>.about { color:#38576a; }
+.course-shell .shell>.about a { color:#075e75; }
+.course-lesson :where(.playbar,.panel,.box,.viewport,.rack,.lesson,.controls) { border-radius:10px; }
+.course-lesson :where(.panel h2,.box h2,.head h2,.box-head h2) { font-size:1.14rem; line-height:1.4; }
+.course-lesson :where(.cue p,.phase-info p,.about,.readouts,.controls label,.panel-head p,.box-head p,.metrics small,.stats small) { font-size:.875rem; }
+.course-lesson :where(.actions button,.playbar button,.toolbar button,.controls button,.segments button,.tabs button) { min-height:34px; font-size:.875rem; }
+.course-lesson :where(.panel,.box,.stage,.panes,.controls,.about,.layout,.actions,.top,.chart,.grid>*) { min-width:0; }
+.course-lesson :where(.tableBox,.formula-expression) { overflow-x:auto; }
+.course-lesson :where(.tableBox table) { font-size:.9rem; }
+.course-lesson .tableBox :where(th,td) { padding:.5em .65em; }
+/* 保留可旋转的深色图场。课程入口与全站共用同一字级。 */
+.course-atlas { background:#091925; }
+.course-atlas>.hero { background:linear-gradient(110deg,#0c2839,#103747); border-bottom-color:#305163; padding:20px 0 16px; }
+.course-atlas .wrap { width:min(100%,var(--course-width)); padding-left:var(--course-pad); padding-right:var(--course-pad); }
+.course-atlas .hero h1 { font:740 clamp(1.8rem,3vw,2.65rem)/1.24 var(--course-font); color:#f2f8f8; -webkit-text-fill-color:currentColor; background:none; letter-spacing:.02em; }
+.course-atlas .hero .kicker,.course-detail .hero .course { color:#8fd8ca; font-size:.85rem; letter-spacing:.08em; font-weight:680; }
+.course-atlas .hero .intro { font-size:1rem; line-height:1.6; color:#c9dce4; }
+.course-atlas .counters span { font-size:.85rem; }
+.course-atlas .learning-entry { gap:12px; margin:14px 0; }
+.course-atlas .learning-entry article { padding:12px 14px; background:#143241; border-color:#345666; border-radius:8px; }
+.course-atlas .learning-entry b { color:#f0f7f8; font-size:1rem; }
+.course-atlas .learning-entry p,.course-atlas .learning-entry a,.course-atlas .filters label,.course-atlas .map-controls button { font-size:.87rem; }
+.course-atlas .learning-entry p { color:#c3d5de; }
+.course-atlas .learning-entry a { color:#9de0d5; }
+.course-atlas .filters { gap:8px; grid-template-columns:minmax(150px,1.35fr) repeat(5,minmax(100px,1fr)) auto; }
+.course-atlas .filters :is(select,input),.course-atlas .filters button { min-height:36px; font-size:.87rem; }
+.course-atlas .hint,.course-atlas .panel :where(p,li),.course-atlas .foot { font-size:.87rem; }
+.course-detail .hero { background:linear-gradient(110deg,#0c2839,#103747); padding:18px var(--course-pad) 16px; }
+.course-detail .hero h1 { font-size:clamp(1.8rem,3vw,2.4rem); letter-spacing:.015em; }
+.course-detail .hero p:not(.course) { font-size:1rem; }
+.course-detail .facts li,.course-detail .toolbar :is(a,button,input),.course-detail .fusion-path button { font-size:.875rem; }
+.course-detail .toolbar :is(a,button,input) { min-height:34px; }
+.course-detail .surface { border-color:#cfdee3; border-radius:10px; }
+.course-detail .knowledge-body { color:var(--course-ink); font-size:1rem; line-height:1.75; }
+.course-detail .knowledge-body :where(p,li),.course-detail .lecture-explain p,.course-detail .lecture-guide { font-size:1rem; line-height:1.75; }
+.course-detail .knowledge-body :is(h3,.lecture-explain h3,.lecture-visual h3) { font-size:1.08rem; color:#173c4e; line-height:1.4; }
+.course-detail .knowledge-body :is(h4,.formula h4) { font-size:.98rem; line-height:1.45; }
+.course-detail .lecture-visual .figure-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
+.course-detail .lecture-visual :is(figcaption,.source-line), .course-detail .knowledge-body .lecture-sources li { font-size:.86rem; line-height:1.55; }
+.course-detail .lecture-visual figure { border:1px solid var(--course-line); padding:10px; background:#fff; }
+.course-detail .lecture-explain,.course-detail .fusion-path { border-color:var(--course-line); background:#f3f8fa; }
+.course-detail .knowledge-formulas .formula { background:#f8fafb; border-color:var(--course-line); }
+.course-detail .lecture-guide { background:#eaf5f2; border-left-color:#208579; }
+.course-detail .lecture-guide b { display:block; color:var(--course-teal); font-size:.85rem; }
+.course-detail .point-check { margin:12px 0 16px; padding:12px 15px; border:1px solid #cadbd5; background:#f7fbf9; border-radius:8px; }
+.course-detail .point-check h3,.course-detail .point-check p { margin:0 0 .3em; }
+.course-detail .point-check summary { color:#09675c; font-size:.93rem; font-weight:670; }
+.course-detail .point-check details p { margin:.4em 0 0; }
+.course-detail .knowledge-figure,.course-detail .formula,.course-detail .lecture-explain { border-radius:8px; }
+.course-detail .figure-dialog .figure-viewport img { height:auto; }
+html[data-graph-embed]:not([data-graph-embed=""]) :is(.course-nav,.course-skip,.course-task,.course-context) { display:none; }
+html[data-graph-embed]:not([data-graph-embed=""]) .course-page.course-lesson :is(main.shell,main.wrap) { width:100%; padding:8px; }
+html[data-graph-embed]:not([data-graph-embed=""]) .course-page.course-lesson :is(.intro,.shell>.top) { padding:4px 0 8px; }
+/* 讲义索引与知识点阅读面板使用同一种纸面与行距。 */
+.course-index { color:var(--course-ink); color-scheme:light; }
+.catalog-hero { background:#edf4f4; border-bottom:1px solid var(--course-line); }
+.catalog-hero>div,.catalog-layout { max-width:var(--course-width); margin:auto; padding-inline:var(--course-pad); }
+.catalog-hero>div { padding-block:22px 18px; }
+.catalog-hero h1 { font-size:clamp(1.8rem,3vw,2.45rem); line-height:1.25; margin:0 0 4px; color:var(--course-ink); }
+.catalog-hero p { margin:0; color:var(--course-muted); }
+.catalog-layout { display:grid; grid-template-columns:200px minmax(0,1fr); align-items:start; gap:clamp(17px,2.6vw,38px); padding-block:18px 45px; }
+.catalog-topics { position:sticky; top:14px; background:#fff; border:1px solid var(--course-line); border-radius:9px; padding:10px 12px; }
+.catalog-topics h2 { font-size:1rem; margin:0 0 6px; }
+.catalog-topics a { color:#28495b; padding:5px 3px; display:flex; justify-content:space-between; gap:7px; font-size:.9rem; border-top:1px solid #e5edef; text-decoration:none; }
+.catalog-topics a:hover,.catalog-topics a:focus-visible { color:var(--course-teal); text-decoration:underline; }
+.catalog-topics small { color:#536e78; font-size:.79rem; }
+.catalog-content { min-width:0; }
+.catalog-tools { display:flex; align-items:end; flex-wrap:wrap; gap:8px 12px; }
+.catalog-tools label { flex:1 1 260px; font-size:.87rem; color:var(--course-muted); font-weight:650; }
+.catalog-tools input { display:block; width:100%; margin-top:3px; height:41px; padding:7px 12px; color:var(--course-ink); border:1px solid #9db5be; border-radius:6px; background:#fff; font:inherit; font-size:1rem; }
+.catalog-tools button { min-height:41px; padding:6px 14px; border:1px solid #a3bac1; border-radius:6px; background:#fff; color:#195666; font-size:.93rem; }
+.catalog-tools button:disabled { opacity:.55; cursor:default; }
+.catalog-count { margin:5px 0 16px; color:var(--course-muted); font-size:.88rem; }
+.catalog-group { margin-bottom:22px; scroll-margin-block:16px; }
+.catalog-group h2 { margin:0; padding-bottom:6px; border-bottom:2px solid #aec9cb; color:var(--course-ink); font-size:1.17rem; }
+.catalog-group h2 small { color:#54707a; font-size:.78rem; font-weight:500; margin-left:.65em; }
+.catalog-group ul { margin:0; padding:0; list-style:none; display:grid; gap:0 18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr)); }
+.catalog-group li { border-bottom:1px solid #cedde2; min-width:0; padding:9px 0; }
+.catalog-group li a { display:block; color:#10586b; text-decoration:none; overflow-wrap:anywhere; }
+.catalog-group li a:hover b { text-decoration:underline; }
+.catalog-group b { font-size:1rem; color:#173a4d; }
+.catalog-group li span,.catalog-group li small { display:block; color:#486471; font-size:.82rem; line-height:1.55; }
+.catalog-group li small { color:#526a74; margin-top:2px; }
+@media(max-width:1100px) { .course-atlas .filters { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:800px) {
+  .catalog-layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .catalog-topics { position:static; }
+  .catalog-topics div { display:flex; flex-wrap:wrap; gap:2px 14px; }
+  .catalog-topics a { border-top:0; font-size:.86rem; }
+  .course-page .course-context { margin-bottom:4px; }
+}
+@media(max-width:620px) {
+  .course-nav-inner { flex-wrap:wrap; gap:0 12px; padding-top:7px; }
+  .course-brand { min-height:33px; }
+  .course-nav .course-links { flex:1 1 100%; justify-content:flex-start; gap:20px; flex-wrap:wrap; }
+  .course-nav .course-links a { padding:7px 0; min-height:33px; }
+  .course-nav .course-links .course-back { padding-left:10px; margin-left:auto; }
+  .course-atlas .learning-entry { grid-template-columns:1fr; gap:7px; }
+  .course-atlas .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .course-page .course-task { display:block; padding:9px 12px; }
+  .course-task>details { margin-top:3px; }
+  .course-detail .lecture-explain,.course-detail .lecture-visual figure { padding:8px; }
+  .course-detail .lecture-visual .figure-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .course-page *, .course-page *::before, .course-page *::after { scroll-behavior:auto !important; transition-duration:0s !important; }
+}
+@media print {
+  .course-page :is(.course-nav,.course-skip,.catalog-topics,.catalog-tools,.catalog-count) { display:none; }
+  .course-index,.course-detail,.course-page .catalog-hero { color:black; background:#fff; }
+  .catalog-layout { display:block; }
+  .catalog-group li,.course-page figure,.course-page .formula,.course-page .course-task { break-inside:avoid; }
+}
+
+.course-detail .figure-reading { display:block; margin-top:3px; color:var(--course-muted); font-weight:400; }
+
+/* 仅在学生主动提问时加载问答页，关闭后保留本页对话。 */
+.course-page .course-links #course-qa-entry { color:#a0ebdb; font-weight:700; }
+.course-page #course-qa-dialog {
+  color-scheme:light; position:fixed; inset:0; margin:auto max(12px,3vw) auto auto;
+  padding:0; width:min(695px,calc(100vw - 28px)); max-width:none; height:min(760px,87vh);
+  height:min(760px,87dvh); max-height:none; overflow:hidden; color:#173b49;
+  background:#f2f7f6; border:1px solid #9bb8b9; border-radius:13px; box-shadow:0 18px 70px #082a3c40;
+}
+.course-page #course-qa-dialog:not([open]) { display:none; }
+.course-page #course-qa-dialog::backdrop { background:#071d3180; }
+#course-qa-dialog iframe { display:block; width:100%; height:100%; border:0; background:#f2f7f6; }
+.course-page .qa-dialog-close { position:absolute; z-index:1; top:12px; right:12px; font:600 .89rem/1.5 var(--course-font); padding:5px 12px; color:#235454; background:white; border:1px solid #a7c3bf; border-radius:6px; cursor:pointer; }
+@media(max-width:620px) {
+  .course-nav .course-links { column-gap:clamp(8px,3vw,17px); }
+  .course-page #course-qa-dialog { width:calc(100vw - 12px); height:94vh; height:94dvh; margin:auto; border-radius:9px; }
+  .course-page .qa-dialog-close { top:8px; right:8px; }
+}
+
+/* 问答内按原编号打开同一讲义，保留公式、图解与实验入口。 */
+.qa-lecture-view .course-detail > :not(main):not(dialog) { display:none !important; }
+.qa-lecture-view #course-main { display:block; width:100%; max-width:none; margin:0; padding:0; }
+.qa-lecture-view #chapters,.qa-lecture-view #workspace,.qa-lecture-view #detail { display:none; }
+.qa-lecture-view #course-main .center { display:block; width:100%; }
+.qa-lecture-view #reading-panel { padding:clamp(9px,3vw,20px); margin:0; border:0; border-radius:0; box-shadow:none; }
+</style>
+</head>
+<body class="course-page course-lesson course-flame"><a class="course-skip" href="#course-main">跳到主要内容</a><nav class="course-nav" aria-label="课程导航"><div class="course-nav-inner"><a class="course-brand" href="index.html"><span class="course-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>动力机械热动力学</a><div class="course-links"><a href="index.html">三维图谱</a><a href="图文讲义索引.html" aria-current="location">图文讲义</a><a href="图文讲义索引.html#theme-P">工程实践</a><a href="图谱问答.html" id="course-qa-entry" aria-haspopup="dialog">图谱问答</a><a class="course-back" id="course-back" href="动力机械热动力学_交互知识图谱.html#4.3.2">返回知识点</a></div></div></nav>
+<header class="cover"><div class="wrap"><div><div class="course-context"><span>主题 4　/　燃料、喷雾与燃烧</span><span>燃烧过程模拟</span></div><h1>从火三角到燃烧极限</h1><p>点亮一个火核，观察它能否靠自身反应把火焰传出去。</p></div><a class="return" href="动力机械热动力学_交互知识图谱.html#4.3.2">返回课程知识图谱 ↗</a></div></header>
+<main id="course-main" tabindex="-1" class="wrap"><section class="course-task" aria-label="本页学习任务"><p><b>观察任务</b>选一组可以传播的工况和一组临界外工况，比较火花撤去后火焰前沿和平均温度的变化。</p><details><summary>核对要点</summary><p>局部短时升温只能说明点火区受热。火花撤去后反应区能继续向未燃区推进，才支持自持传播的判断。</p></details></section>
+<section class="lesson" aria-label="从燃烧必要条件到火焰自持传播">
+<div class="triangle-area"><svg class="triangle" viewBox="0 0 122 80" role="img" aria-label="火三角由燃料、氧化剂和热组成"><polygon points="61,9 113,69 9,69"/><text class="heat" x="61" y="26">热</text><text class="fuel" id="fuel-vertex" x="34" y="62">燃料</text><text class="oxidant" id="oxygen-vertex" x="88" y="62">氧化剂</text></svg><div><h2>火三角 · 必要条件</h2><p>燃料、氧化剂与热缺一不可。本演示由火花提供点火能量。</p><div class="elements"><label><input type="checkbox" id="fuel" checked>燃料 H₂</label><label><input type="checkbox" id="oxygen" checked>氧化剂 O₂</label><span id="ignition-state" class="ignition-label">点火源待触发</span></div></div></div>
+<div><h2>燃烧极限 · 自持传播的条件</h2><p>同样有燃料、氧化剂和火花，改变初温或当量比，观察点火源停止供能后火焰能否继续传播。</p><div class="preset-line" aria-label="对照工况"><button class="btn" type="button" data-case="normal">基准</button><button class="btn" type="button" data-case="cold">低温</button><button class="btn" type="button" data-case="lean">过稀</button><button class="btn" type="button" data-case="rich">过浓</button></div></div>
+</section>
+<div class="controls"><div class="sliders"><div class="setting"><label for="temperature">绝对初温 T₀</label><output id="temp-value" for="temperature"></output><input type="range" id="temperature" min="150" max="1500" step="10" value="1000"></div><div class="setting"><label for="ratio">当量比 φ</label><output id="ratio-value" for="ratio"></output><input type="range" id="ratio" min="-155" max="139" step="1" value="0"></div><label class="speed">速度 <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div><div class="buttons"><button class="btn primary" type="button" id="ignite">中心单点点火</button><button class="btn" type="button" id="pause">暂停</button><button class="btn" type="button" id="step">单步推进</button><button class="btn" type="button" id="reset">重置工况</button></div></div>
+<div class="layout">
+<section class="panel" aria-labelledby="vessel-title"><header class="panel-head"><h2 id="vessel-title">混合气中的分子与火焰前沿</h2><p>定容绝热 · 2H₂ + O₂ → 2H₂O</p></header><div class="vessel-frame"><canvas class="field" id="vessel" width="912" height="516" aria-label="绝热混合气腔内单点点火、分子碰撞、局部放热及传播可视化"></canvas><span class="badge" id="badge">点火前</span></div><div class="legend"><span><i class="swatch fuel"></i>H₂</span><span><i class="swatch oxidant"></i>O₂</span><span><i class="swatch radical"></i>活性物种</span><span><i class="swatch water"></i>H₂O</span><span><i class="swatch energy"></i>近期放热</span><span class="front-key">金线 · 成水反应覆盖边缘</span></div><p class="status-text" id="status" role="status"></p><dl class="metrics-strip"><div><dt>演示时间</dt><dd id="elapsed">0.0</dd></div><div><dt>有效反应碰撞</dt><dd id="reactive">0</dd></div><div><dt>H₂O 生成数</dt><dd id="water-count">0</dd></div><div><dt>点火区外成水</dt><dd id="outer-count">0</dd></div></dl></section>
+<section class="panel" aria-labelledby="detail-title"><header class="panel-head"><h2 id="detail-title">分子反应慢放</h2><p id="event-number">等待单点点火</p></header><canvas class="field compound" id="molecule" width="560" height="337" aria-label="球棍模型回放当前工况中的碰撞及反应结果"></canvas><div class="reactionbar"><div class="equation"><strong id="equation">观察 H–H 键与 O=O 键</strong><span id="energy-label"></span></div><ol class="steps" id="reaction-steps"><li>接近</li><li>碰撞</li><li>断键</li><li>成键</li><li>能量变化</li></ol><p id="step-caption" class="steptext">从点火后的 H₂ 解离开始，接着看 O₂ 参与链分支，再看成水放热。</p><p id="collision-evidence" class="chart-foot" style="padding-left:0" hidden></p><div class="review-actions" aria-label="选择回放反应"><button class="btn" type="button" id="case-replay" hidden>工况特写</button><button class="btn" type="button" id="spark">H₂ 断键</button><button class="btn" type="button" id="branch">O₂ 断键</button><button class="btn" type="button" id="water">成水放热</button></div><div class="replay-controls"><button class="btn" type="button" id="replay">重播特写</button><button class="btn" type="button" id="replay-step">特写下一步</button></div></div></section>
+</div>
+<section class="measurements" aria-label="组分、温度和燃烧极限">
+<figure class="panel"><header class="chart-head"><h2>关键组分质量分数</h2></header><canvas class="chart" id="mass-plot" width="520" height="242" role="img" aria-label="氢气、氧气、水、羟基和其余自由基的全域质量分数随演示时间变化"></canvas><ul class="series" id="mass-legend"></ul></figure>
+<figure class="panel"><header class="chart-head"><h2>全计算域平均温度</h2><output id="mean-temp">—</output></header><canvas class="chart" id="temperature-plot" width="520" height="242" role="img" aria-label="定容绝热计算域的平均温度随演示时间变化"></canvas><figcaption class="chart-foot">绝热壁面。虚线为初温，浅金色竖带为点火时段。</figcaption></figure>
+<figure class="panel"><header class="chart-head"><h2>燃烧极限图</h2><output id="zone-name" class="region-name" aria-live="polite">—</output></header><canvas class="chart" id="limits-plot" width="520" height="242" role="img" aria-label="绝对初温与当量比坐标内的绝热模型传播范围和当前工况位置"></canvas><div class="region-line" id="operating-point"></div><figcaption class="chart-foot">绝热模型预扫示意，白点为当前初始工况。</figcaption></figure>
+</section>
+<div class="conclusion"><section class="panel note"><h2>看火花关闭后的变化</h2><p id="discussion">先验证火三角。去掉任一反应物再点火，观察是否生成水。恢复两种反应物，作四组工况对比。</p></section><section class="panel note"><h2>从示意现象回到工程</h2><p>低温起动时，即使混合气和点火都具备，火核仍可能因放热与传热不足而未能稳定传播。</p></section></div>
+<details class="sources"><summary>演示判据、模型与反应来源</summary><p>计算域为封闭、定容、绝热的二维容器，壁面碰撞为弹性反射。点火后，模型中的平动动能与化学能之和守恒。全域平均温度由粒子的平动热运动估算，反应吸热、放热及粒子数变化会改变读数。组分质量分数按该组分质量除以域内气体总质量计算。</p><p>极限图来自同一绝热模型的工况预扫，固定点火条件与观察时长，供课堂定性比较。点火源关闭后，点火区之外多处继续形成产物才记为自持传播。金线显示根据成水事件位置估计的反应覆盖范围。</p><p>氢氧链反应参考 <a href="https://cantera.org/stable/examples/input/h2o2.html">Cantera 氢氧机理</a>。化学能的相对关系参考 <a href="https://doi.org/10.6028/jres.121.005">NIST 氢氧物种热化学数据</a>。</p></details>
+</main>
+<script type="application/json" id="sweep-data">{"T":[150,200,250,300,350,425,500,600,700,850,1000,1200,1500],"phi":[0.0295,0.045,0.07,0.11,0.17,0.25,0.38,0.56,0.8,1,1.35,1.85,2.6,3.7,5.3,7.5,10.5,15,23,24],"seeds":3,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,1,2,1,1,2,2],[0,0,0,0,0,1,1,2,1,2,2,3,3],[0,0,0,0,0,0,1,1,2,2,2,2,3],[0,0,0,0,0,2,1,3,3,3,2,2,3],[0,0,1,1,2,2,3,3,3,2,3,3,3],[0,0,0,1,2,3,3,3,3,2,3,3,3],[0,0,1,2,1,3,2,2,3,3,2,3,3],[0,0,0,1,1,3,2,3,2,2,3,3,3],[0,0,0,1,0,1,1,1,1,2,3,3,3],[0,0,0,1,1,0,3,1,2,3,2,3,3],[0,0,0,0,0,0,0,2,2,2,3,3,3],[0,0,0,0,0,0,1,0,0,3,1,1,3],[0,0,0,0,0,0,0,0,0,1,1,2,2],[0,0,0,0,0,0,0,0,0,0,0,1,1],[0,0,0,0,0,0,0,0,0,1,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0]]}</script>
+<script>
+"use strict";
+const chamber = {width:76, height:43, sparkRadius:4.2, step:1/105, observationTime:20};
+const thermalScale=.125; // Mean peculiar translational energy per particle per kelvin in the 2D model.
+const ignitionKick=8;
+// Relative chemical energy in the teaching model's energy units. Using one
+// species energy table keeps the heat of every reaction path consistent.
+const chemicalEnergy={H2:0,O2:0,H:109,O:124.5,OH:19.5,H2O:-121,HO2:6};
+const gas = {
+  H2:{label:'H₂',elements:['H','H'],bonds:[[0,1]],mass:2,radius:.68},
+  O2:{label:'O₂',elements:['O','O'],bonds:[[0,1]],mass:32,radius:.90},
+  H:{label:'H·',elements:['H'],bonds:[],mass:1,radius:.49,radical:true},
+  O:{label:'O·',elements:['O'],bonds:[],mass:16,radius:.65,radical:true},
+  OH:{label:'·OH',elements:['O','H'],bonds:[[0,1]],mass:17,radius:.76,radical:true},
+  H2O:{label:'H₂O',elements:['O','H','H'],bonds:[[0,1],[0,2]],mass:18,radius:.88},
+  HO2:{label:'HO₂·',elements:['O','O','H'],bonds:[[0,1],[1,2]],mass:33,radius:.92,radical:true},
+};
+const reactions = {
+  'H O2':[{kind:'branch',products:['OH','O'],threshold:77},
+          {kind:'capture',products:['HO2'],threshold:0,third:true,ceiling:60,probability:.64}],
+  'H2 O':[{kind:'renew',products:['OH','H'],threshold:39}],
+  'H2 OH':[{kind:'water',products:['H2O','H'],threshold:21}],
+  'H H':[{kind:'stop',products:['H2'],threshold:0,third:true}],
+  'H OH':[{kind:'stop',products:['H2O'],threshold:0,third:true}],
+  'H HO2':[{kind:'stop',products:['H2','O2'],threshold:0}],
+  'OH OH':[{kind:'stop',products:['H2O','O'],threshold:0}],
+  'O O':[{kind:'stop',products:['O2'],threshold:0,third:true}],
+};
+const conditions = {
+  normal:{temperature:1000,phi:1}, cold:{temperature:200,phi:1},
+  lean:{temperature:1000,phi:.03}, rich:{temperature:1000,phi:23},
+};
+const tau = Math.PI*2;
+const center = {x:chamber.width/2,y:chamber.height/2};
+const sq = x=>x*x;
+
+function seededRandom(seed) {
+  return () => {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return (seed+.5)/4294967296;
+  };
+}
+
+class FlameLab {
+  constructor({temperature, phi, fuel=true, oxygen=true, seed=121903}) {
+    this.temperature=temperature;
+    this.phi=phi;
+    this.fuel=fuel;
+    this.oxygen=oxygen;
+    this.random=seededRandom(seed);
+    this.t=0;
+    this.ignitedAt=null;
+    this.particles=[];
+    this.pending=[];
+    this.events=[];
+    this.contacts=0;
+    this.branchContacts=0;
+    this.subThresholdContacts=0;
+    this.fuelContacts=0;
+    this.observations={};
+    this.sparkEnergy=0;
+    this.transfers=[];
+    this.nextId=0;
+    this.nextAtom=0;
+    this.waterMade=0;
+    this.outerWater=0;
+    this.lastWater=null;
+    this.rings=[new Set(), new Set(), new Set()];
+    this.firstArrival=[null,null,null];
+    this.times={};
+    this.init();
+  }
+
+  init() {
+    const random=this.random;
+    const rows=15, cols=26;
+    const total=Math.round(rows*cols*.87);
+    const hydrogen=this.fuel ? this.oxygen ? Math.round(total*2*this.phi/(1+2*this.phi)) : total : 0;
+    const oxygen=this.oxygen ? total-hydrogen : 0;
+    const species=[...Array(hydrogen).fill('H2'),...Array(oxygen).fill('O2')];
+    for(let i=species.length-1;i>0;i--) {
+      const j=Math.floor(random()*(i+1));
+      [species[i],species[j]]=[species[j],species[i]];
+    }
+    const locations=[];
+    for(let i=0;i<rows*cols;i++) {
+      locations.push([(i%cols+.5+(random()-.5)*.53)*chamber.width/cols,
+        (Math.floor(i/cols)+.5+(random()-.5)*.53)*chamber.height/rows]);
+    }
+    for(let i=locations.length-1;i>0;i--) {
+      const j=Math.floor(random()*(i+1));
+      [locations[i],locations[j]]=[locations[j],locations[i]];
+    }
+    const occupied=locations.slice(0,species.length);
+    if(hydrogen>0) {
+      let closest=0;
+      for(let i=1;i<occupied.length;i++) {
+        const dist=([x,y])=>sq(x-center.x)+sq(y-center.y);
+        if(dist(occupied[i])<dist(occupied[closest])) closest=i;
+      }
+      const fuelIndex=species.indexOf('H2');
+      [species[closest],species[fuelIndex]]=[species[fuelIndex],species[closest]];
+    }
+    species.forEach((kind,i)=>{
+      const [x,y]=occupied[i];
+      const angle=random()*tau;
+      const speed=Math.sqrt(-2*thermalScale*this.temperature*Math.log(random())/gas[kind].mass);
+      this.particles.push(this.particle(kind,x,y,Math.cos(angle)*speed,Math.sin(angle)*speed));
+    });
+    if(this.particles.length) {
+      const sample=this.diagnostics();
+      const scale=Math.sqrt(this.temperature/sample.temperature);
+      for(const p of this.particles) {
+        p.vx=(p.vx-sample.u)*scale;
+        p.vy=(p.vy-sample.v)*scale;
+      }
+    }
+  }
+
+  diagnostics() {
+    let totalMass=0, momentumX=0, momentumY=0, kinetic=0, chemical=0;
+    const masses={H2:0,O2:0,H2O:0,OH:0,radicals:0};
+    for(const p of this.particles) {
+      const species=gas[p.kind];
+      totalMass+=species.mass;
+      momentumX+=species.mass*p.vx;
+      momentumY+=species.mass*p.vy;
+      kinetic+=.5*species.mass*(sq(p.vx)+sq(p.vy));
+      chemical+=chemicalEnergy[p.kind];
+      const component=Object.hasOwn(masses,p.kind)?p.kind:'radicals';
+      masses[component]+=species.mass;
+    }
+    const u=totalMass?momentumX/totalMass:0, v=totalMass?momentumY/totalMass:0;
+    const thermalEnergy=Math.max(0,kinetic-.5*totalMass*(sq(u)+sq(v)));
+    return {u,v,totalMass,totalEnergy:kinetic+chemical,temperature:totalMass?thermalEnergy/(this.particles.length*thermalScale):null,
+      fractions:totalMass?Object.fromEntries(Object.entries(masses).map(([species,mass])=>[species,mass/totalMass])):null};
+  }
+
+  get elapsed() {return this.ignitedAt===null?0:this.t-this.ignitedAt;}
+  get sparked() {return this.ignitedAt!==null && this.elapsed<.48;}
+  get propagated() {return this.rings[1].size>=3 && this.rings[2].size>=2 && this.waterMade>=14;}
+  get finished() {return this.ignitedAt!==null && this.elapsed>=chamber.observationTime;}
+
+  particle(kind,x,y,vx,vy,atoms=gas[kind].elements.map(element=>({id:++this.nextAtom,element}))) {
+    return {id:++this.nextId,kind,x,y,vx,vy,atoms,angle:this.random()*tau,
+      spin:(this.random()-.5)*5,hot:-Infinity,dead:false,available:this.t};
+  }
+
+  snapshot(particle) {
+    return {id:particle.id,kind:particle.kind,atoms:particle.atoms,angle:particle.angle};
+  }
+
+  spark() {
+    if(this.ignitedAt!==null) return;
+    this.ignitedAt=this.t;
+    const near=this.particles.filter(p=>p.kind==='H2' && Math.hypot(p.x-center.x,p.y-center.y)<=chamber.sparkRadius);
+    near.sort((a,b)=>Math.hypot(a.x-center.x,a.y-center.y)-Math.hypot(b.x-center.x,b.y-center.y));
+    for(const p of near.slice(0,4)) {
+      const before=[this.snapshot(p)];
+      p.dead=true;
+      const a=this.random()*tau;
+      const dx=Math.cos(a), dy=Math.sin(a);
+      const products=[-1,1].map((sign,index)=>{
+        const atom=this.particle('H',p.x+sign*.55*dx,p.y+sign*.55*dy,p.vx+sign*ignitionKick*dx,p.vy+sign*ignitionKick*dy,[p.atoms[index]]);
+        atom.hot=this.t;
+        this.pending.push(atom);
+        return this.snapshot(atom);
+      });
+      this.sparkEnergy+=2*chemicalEnergy.H-chemicalEnergy.H2+sq(ignitionKick)*gas.H.mass;
+      this.record('spark',p.x,p.y,before,products,0);
+    }
+    this.particles=this.particles.filter(p=>!p.dead).concat(this.pending);
+    this.pending=[];
+  }
+
+  step() {
+    if(this.finished) return;
+    this.t+=chamber.step;
+    const cell=2.20;
+    const cols=Math.ceil(chamber.width/cell), rows=Math.ceil(chamber.height/cell);
+    const buckets=Array.from({length:cols*rows},()=>[]);
+    for(const p of this.particles) {
+      p.x+=p.vx*chamber.step;
+      p.y+=p.vy*chamber.step;
+      p.angle+=p.spin*chamber.step;
+      const r=gas[p.kind].radius;
+      if(p.x<r || p.x>chamber.width-r) {
+        p.x=Math.max(r,Math.min(chamber.width-r,p.x));
+        p.vx*=-1;
+      }
+      if(p.y<r || p.y>chamber.height-r) {
+        p.y=Math.max(r,Math.min(chamber.height-r,p.y));
+        p.vy*=-1;
+      }
+      const col=Math.floor(p.x/cell), row=Math.floor(p.y/cell);
+      buckets[row*cols+col].push(p);
+    }
+    for(const a of this.particles) {
+      if(a.dead) continue;
+      const col=Math.floor(a.x/cell), row=Math.floor(a.y/cell);
+      for(let j=Math.max(0,row-1);j<=Math.min(rows-1,row+1);j++) {
+        for(let i=Math.max(0,col-1);i<=Math.min(cols-1,col+1);i++) {
+          for(const b of buckets[j*cols+i]) {
+            if(a.dead || b.dead || b.id<=a.id) continue;
+            const dx=b.x-a.x,dy=b.y-a.y;
+            const radius=gas[a.kind].radius+gas[b.kind].radius;
+            const distance2=dx*dx+dy*dy;
+            if(distance2>=radius*radius || distance2<1e-8) continue;
+            this.touch(a,b,dx,dy,Math.sqrt(distance2),radius);
+          }
+        }
+      }
+    }
+    if(this.pending.length) {
+      this.particles=this.particles.filter(p=>!p.dead).concat(this.pending);
+      this.pending=[];
+    }
+    while(this.transfers[0] && this.t-this.transfers[0].time>1.15) this.transfers.shift();
+  }
+
+  touch(a,b,dx,dy,distance,radius) {
+    const ma=gas[a.kind].mass, mb=gas[b.kind].mass;
+    const nx=dx/distance, ny=dy/distance;
+    const approach=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+    const overlap=(radius-distance)*.51;
+    a.x-=nx*overlap; a.y-=ny*overlap;
+    b.x+=nx*overlap; b.y+=ny*overlap;
+    if(approach<=0) return;
+    this.contacts++;
+    const energy=.5*(ma*mb/(ma+mb))*sq(approach);
+    const key=a.kind<b.kind ? `${a.kind} ${b.kind}` : `${b.kind} ${a.kind}`;
+    if(this.ignitedAt!==null) {
+      if(key==='H O2') {
+        this.branchContacts++;
+        if(energy<reactions[key][0].threshold) this.subThresholdContacts++;
+      }
+      if(key==='H H2') this.fuelContacts++;
+      if(this.t>=a.available && this.t>=b.available && this.react(a,b,key,energy)) return;
+      if(key==='H O2' && energy<reactions[key][0].threshold) this.observe('cold',a,b,energy,reactions[key][0].threshold);
+      if(key==='H H2') this.observe('rich',a,b,energy);
+      if(key==='O2 OH') this.observe('lean',a,b,energy);
+    }
+    const beforeA=.5*ma*(sq(a.vx)+sq(a.vy));
+    const beforeB=.5*mb*(sq(b.vx)+sq(b.vy));
+    const impulse=2*approach/(1/ma+1/mb);
+    a.vx-=impulse*nx/ma; a.vy-=impulse*ny/ma;
+    b.vx+=impulse*nx/mb; b.vy+=impulse*ny/mb;
+    const receivedA=.5*ma*(sq(a.vx)+sq(a.vy))-beforeA;
+    const receivedB=.5*mb*(sq(b.vx)+sq(b.vy))-beforeB;
+    const heatA=this.t-a.hot<.44, heatB=this.t-b.hot<.44;
+    if(heatA && !heatB && receivedB>28) this.transfer(a,b);
+    if(heatB && !heatA && receivedA>28) this.transfer(b,a);
+  }
+
+  transfer(from,to) {
+    to.hot=this.t-.16;
+    this.transfers.push({x:(from.x+to.x)/2,y:(from.y+to.y)/2,u:to.vx,v:to.vy,time:this.t});
+  }
+
+  observe(kind,a,b,energy,threshold) {
+    if(this.observations[kind]) return;
+    const pair=[this.snapshot(a),this.snapshot(b)];
+    this.observations[kind]={kind,x:(a.x+b.x)/2,y:(a.y+b.y)/2,before:pair,after:pair,heat:0,
+      energy,threshold,time:this.t};
+  }
+
+  react(a,b,key,energy) {
+    const rules=reactions[key];
+    if(!rules) return false;
+    for(const rule of rules) {
+      const heat=chemicalEnergy[a.kind]+chemicalEnergy[b.kind]-rule.products.reduce((sum,kind)=>sum+chemicalEnergy[kind],0);
+      if(energy<Math.max(rule.threshold,-heat) || energy>=(rule.ceiling??Infinity)) continue;
+      if(rule.probability && this.random()>rule.probability) continue;
+      const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+      const third=rule.third ? this.particles.find(p=>p!==a && p!==b && !p.dead && this.t>=p.available && sq(p.x-x)+sq(p.y-y)<sq(2.45)) : null;
+      if(rule.third && !third) continue;
+      this.changeBond(a,b,third,rule,heat,x,y);
+      return true;
+    }
+    return false;
+  }
+
+  changeBond(a,b,third,rule,heat,x,y) {
+    const before=[this.snapshot(a),this.snapshot(b)];
+    const keepHydroxyl=rule.products.includes('H2O') && b.kind==='OH' && a.kind!=='OH';
+    const atoms=keepHydroxyl?[...b.atoms,...a.atoms]:[...a.atoms,...b.atoms];
+    const products=rule.products.map(kind=>this.particle(kind,x,y,0,0,gas[kind].elements.map(element=>{
+      const index=atoms.findIndex(atom=>atom.element===element);
+      if(index<0) throw new Error(`Unbalanced reaction ${a.kind} ${b.kind}`);
+      return atoms.splice(index,1)[0];
+    })));
+    if(atoms.length) throw new Error(`Unassigned atoms ${a.kind} ${b.kind}`);
+    a.dead=b.dead=true;
+    this.pending.push(...products);
+    const incoming=third?[a,b,third]:[a,b];
+    const outgoing=third?[...products,third]:products;
+    const [p,q]=outgoing;
+    const mass=entry=>gas[entry.kind].mass;
+    const systemMass=mass(p)+mass(q);
+    const u=incoming.reduce((sum,entry)=>sum+mass(entry)*entry.vx,0)/systemMass;
+    const v=incoming.reduce((sum,entry)=>sum+mass(entry)*entry.vy,0)/systemMass;
+    const relative=incoming.reduce((sum,entry)=>sum+.5*mass(entry)*(sq(entry.vx-u)+sq(entry.vy-v)),0);
+    const speed=Math.sqrt(2*Math.max(0,relative+heat)/(mass(p)*mass(q)/systemMass));
+    const angle=third ? Math.atan2(third.y-y,third.x-x) : Math.atan2(b.y-a.y,b.x-a.x)+(this.random()-.5)*1.65;
+    const nx=Math.cos(angle),ny=Math.sin(angle);
+    p.vx=u-nx*speed*mass(q)/systemMass; p.vy=v-ny*speed*mass(q)/systemMass;
+    q.vx=u+nx*speed*mass(p)/systemMass; q.vy=v+ny*speed*mass(p)/systemMass;
+    if(third) {p.x=x; p.y=y;}
+    else {
+      const separation=mass(p)>mass(q)?gas[q.kind].radius+.27:gas[p.kind].radius+.27;
+      p.x=x-nx*separation; p.y=y-ny*separation;
+      q.x=x+nx*separation; q.y=y+ny*separation;
+    }
+    for(const entry of outgoing) {
+      entry.available=this.t+.035;
+      if(heat>0) entry.hot=this.t;
+    }
+    this.record(rule.kind,x,y,before,products.map(particle=>this.snapshot(particle)),heat,third?.kind);
+  }
+
+  record(kind,x,y,before,after,heat,third) {
+    const water=after.some(p=>p.kind==='H2O');
+    const event={kind,x,y,before,after,heat,third,water,time:this.t,number:this.events.length+1};
+    this.events.push(event);
+    this.times[kind]=(this.times[kind]??0)+1;
+    if(water) {
+      this.waterMade++;
+      this.lastWater=this.elapsed;
+      const r=Math.hypot(x-center.x,y-center.y);
+      if(r>=chamber.sparkRadius+1 && this.elapsed>=.48) this.outerWater++;
+      const sector=Math.floor((Math.atan2(y-center.y,x-center.x)+Math.PI)/tau*8)%8;
+      [chamber.sparkRadius+1,9,14].forEach((limit,i)=>{
+        if(r>=limit && this.elapsed>=.48) {
+          this.rings[i].add(sector);
+          if(this.firstArrival[i]===null) this.firstArrival[i]=this.elapsed;
+        }
+      });
+    }
+  }
+}
+
+const el=id=>document.getElementById(id);
+const vessel=el('vessel'), vctx=vessel.getContext('2d');
+const field=el('molecule'), fctx=field.getContext('2d');
+const inspectionByRegion={'低温极限以下':'cold','浓燃极限以上':'rich','稀燃极限以下':'lean'};
+const inspections={
+  cold:{title:'低温 · 能量不足',marker:'低能碰撞特写',pair:['H','O2'],equation:'H· 与 O₂ 相遇',outcome:'O=O 键复原',
+    steps:['接近','碰撞','键拉伸','键复原','分开'],
+    preview:'点火只在中心提供初始自由基。接下来观察低温混合气中的 H·–O₂ 碰撞能否打开 O=O 键。',
+    notes:['H· 接近 O₂。此时火花的作用局限在点火区。','这次碰撞的能量低于链分支门槛。','球棍特写用拉伸示意碰撞对 O=O 键的扰动。','O=O 键恢复，分子原有结构保留。','H· 和 O₂ 分开，本次碰撞没有生成 O· 或 ·OH。']},
+  rich:{title:'过浓 · ·OH 生成困难',marker:'过浓碰撞特写',pair:['H','H2'],equation:'H· 遇到 H₂',outcome:'缺少 O₂ 反应伙伴',
+    steps:['寻找 O₂','遇到 H₂','发生碰撞','分开','·OH 未生成'],
+    preview:'过浓时 O₂ 稀少。观察点火产生的 H· 更常遇到哪种分子，以及 ·OH 能否不断生成。',
+    notes:['氢自由基 H· 在富氢混合气中运动。','视野中遇到的是 H₂，生成 ·OH 的链分支需要 O₂。','H· 和 H₂ 发生碰撞。','两个粒子以原有组分分开。','这次碰撞没有产生 ·OH。结合下方计数比较 H· 遇到 H₂ 和 O₂ 的机会。']},
+  lean:{title:'过稀 · ·OH 难遇到燃料',marker:'过稀碰撞特写',pair:['OH','O2'],equation:'·OH 遇到 O₂',outcome:'缺少 H₂ 反应伙伴',
+    steps:['寻找 H₂','遇到 O₂','发生碰撞','分开','H₂O 未生成'],
+    preview:'过稀时 H₂ 稀少。观察生成的 ·OH 能否找到 H₂，继续成水放热。',
+    notes:['·OH 在混合气中运动。','这次遇到的是 O₂，成水放热这一步需要 H₂。','·OH 和 O₂ 发生碰撞。','·OH 和 O₂ 以原有组分分开。','此次碰撞未生成 H₂O，连续放热难以维持。']},
+};
+const dossier={
+  spark:{title:'H₂ 断键 · 链引发',steps:['输入能量','键伸长','断键','形成 H·','自由基离开'],notes:['火花在中心点火区输入能量。','点火区内，这个氢分子的 H–H 键伸长。','H–H 键解离。','生成两个 H·，可以与周围分子发生反应。','H· 离开点火区，遇到 O₂ 后有机会引发链分支。']},
+  branch:{title:'O₂ 断键 · 链分支',notes:['点火后生成的 H· 接近 O₂。','H· 和 O₂ 发生有效碰撞。','O=O 键断开，原子开始重排。','形成 O· 和 ·OH，一个自由基变为两个。','该成对反应吸能，两个活性物种可继续参与反应。']},
+  water:{title:'成水放热',notes:['·OH 遇到 H₂。','接触处发生有效碰撞。','H–H 键断开，·OH 原有的 O–H 键保留。','形成新的 O–H 键，得到 H₂O，并再生 H·。','释放的能量使产物运动加快，再通过碰撞传递给周围粒子。']},
+  ...inspections,
+};
+const phaseLimits=[.18,.33,.52,.73,1.01];
+const phaseStops=[.09,.27,.46,.65,.94];
+const collisionSteps=['接近','碰撞','断键','成键','能量变化'];
+const autoplayOrder=['spark','branch','water'];
+const sweep=JSON.parse(el('sweep-data').textContent);
+const envelope=propagationEnvelope(sweep);
+const charts=Object.fromEntries(['mass','temperature','limits'].map(name=>[name,el(`${name}-plot`).getContext('2d')]));
+const series=[{key:'H2',name:'H₂',color:'#ddeaff'},{key:'O2',name:'O₂',color:'#ff998e'},
+  {key:'H2O',name:'H₂O',color:'#72dce8'},{key:'OH',name:'·OH',color:'#c4a6fe'},{key:'radicals',name:'其余自由基',color:'#ffc884'}];
+let readings=[];
+let lab, playing=false, accumulated=0, lastTime=0, uiTime=0, caseKey='normal';
+let view, lastMarkup='', angleStart;
+
+function selectedParameters() {
+  return {temperature:+el('temperature').value,phi:+Math.exp(+el('ratio').value/44).toPrecision(3),fuel:el('fuel').checked,oxygen:el('oxygen').checked};
+}
+
+function startCase(key) {
+  const selected=conditions[key];
+  caseKey=key;
+  el('temperature').value=selected.temperature;
+  el('ratio').value=Math.round(Math.log(selected.phi)*44);
+  el('fuel').checked=el('oxygen').checked=true;
+  reset(selected);
+}
+
+function reset(exact=selectedParameters()) {
+  lab=new FlameLab(exact);
+  accumulated=0;
+  const region=classify(lab.temperature,lab.phi,lab.fuel&&lab.oxygen);
+  view={event:null,t:0,running:false,manual:false,yaw:0,cursor:0,latest:{},first:{},nextAuto:0,waterEvents:[],edgeSegments:[],
+    region,inspection:inspectionByRegion[region]};
+  setPlaying(false);
+  readings=[];
+  collectReadings();
+  drawLimits();
+  syncUI();
+  draw();
+}
+
+function replay(event,manual=true) {
+  if(!event) return;
+  view.event=event;
+  view.running=true;
+  view.manual=manual;
+  view.t=0;
+  syncDetail();
+}
+
+function discoverEvents() {
+  let changed=false;
+  for(;view.cursor<lab.events.length;view.cursor++) {
+    const event=lab.events[view.cursor];
+    if(event.water) {view.waterEvents.push(event);changed=true;}
+    if(!Object.hasOwn(dossier,event.kind)) continue;
+    view.latest[event.kind]=event;
+    view.first[event.kind]??=event;
+  }
+  if(changed) view.edgeSegments=outline(view.waterEvents);
+  const event=view.inspection?view.nextAuto===0&&lab.observations[view.inspection]:view.first[autoplayOrder[view.nextAuto]];
+  if(event && !view.running && !view.manual) {
+    view.nextAuto++;
+    replay(event,false);
+  }
+}
+
+function outline(events) {
+  // Keep only clusters of measured reaction sites connected to the spark zone.
+  const reach=3.55;
+  const connected=[center];
+  const remaining=new Set(events);
+  for(let i=0;i<connected.length;i++) {
+    const p=connected[i];
+    const gap=i===0?chamber.sparkRadius+reach:2*reach;
+    for(const q of remaining) {
+      if(sq(q.x-p.x)+sq(q.y-p.y)>sq(gap)) continue;
+      connected.push(q);
+      remaining.delete(q);
+    }
+  }
+  if(connected.length<3) return [];
+  const width=chamber.width+1,height=chamber.height+1;
+  const fieldValues=new Float32Array(width*height);
+  for(const [i,p] of connected.entries()) {
+    const radius=i===0?chamber.sparkRadius:reach;
+    for(let y=Math.max(0,Math.floor(p.y-radius));y<=Math.min(height-1,Math.ceil(p.y+radius));y++) {
+      for(let x=Math.max(0,Math.floor(p.x-radius));x<=Math.min(width-1,Math.ceil(p.x+radius));x++) {
+        const cell=y*width+x;
+        const distance=Math.hypot(x-p.x,y-p.y);
+        fieldValues[cell]=Math.max(fieldValues[cell],radius-distance);
+      }
+    }
+  }
+  const segments=[],level=.22;
+  for(let y=0;y<height-1;y++) {
+    for(let x=0;x<width-1;x++) {
+      const index=y*width+x;
+      const values=[fieldValues[index],fieldValues[index+1],fieldValues[index+width+1],fieldValues[index+width]];
+      const corners=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]];
+      const hits=[];
+      for(let i=0;i<4;i++) {
+        const j=(i+1)%4;
+        if((values[i]>level)===(values[j]>level)) continue;
+        const weight=(level-values[i])/(values[j]-values[i]);
+        const [a,b]=corners[i],[c,d]=corners[j];
+        hits.push([a+(c-a)*weight,b+(d-b)*weight]);
+      }
+      for(let i=0;i+1<hits.length;i+=2) segments.push([hits[i],hits[i+1]]);
+    }
+  }
+  return segments;
+}
+
+function setPlaying(value) {
+  playing=value && lab.ignitedAt!==null && !lab.finished;
+  el('pause').textContent=playing || lab.ignitedAt===null?'暂停':'继续';
+}
+
+function currentStep() {return phaseLimits.findIndex(edge=>view.t<edge);}
+
+function status() {
+  if(lab.ignitedAt===null) return {head:'火三角准备',copy:'选择工况后，点击中心单点点火。观察火花结束后产生的新反应。'};
+  if(lab.sparked) return {head:'火花输入能量',copy:lab.fuel?'火花只作用在中心小区。附近氢分子的一部分解离，产生起始自由基。':'火花只作用在中心小区。当前混合气缺少燃料。'};
+  if(!lab.fuel || !lab.oxygen) return {head:lab.fuel?'缺少氧化剂':'缺少燃料',copy:'火花已关闭。混合气中一项反应物缺失，观察窗内无成水反应。'};
+  if(lab.propagated) return {head:'观察到自持传播',copy:'火花关闭后，外围多个方向出现连续成水与放热，前沿由中心向外发展。'};
+  const region=view.region;
+  const hint=region==='低温极限以下'?'较低初温下，能触发后续反应的碰撞减少。':region==='稀燃极限以下'?'氢分子稀少，活性物种较少遇到燃料。':region==='浓燃极限以上'?'氧分子稀少，链分支碰撞较少。':'观察点火区外是否出现持续的新反应。';
+  if(lab.finished) return {head:'未形成自持传播',copy:hint+' 观察期内，点火区外未发展为稳定扩展的反应前沿。'};
+  return {head:'火花已关 · 观察传播',copy:hint};
+}
+
+function syncUI() {
+  el('temp-value').value=`${lab.temperature} K`;
+  el('temperature').setAttribute('aria-valuetext',`${lab.temperature} 开尔文`);
+  el('ratio-value').value=String(lab.phi);
+  el('ratio').setAttribute('aria-valuetext',`当量比 ${lab.phi}`);
+  el('fuel-vertex').classList.toggle('absent',!lab.fuel);
+  el('oxygen-vertex').classList.toggle('absent',!lab.oxygen);
+  for(const button of document.querySelectorAll('[data-case]')) button.setAttribute('aria-pressed',String(button.dataset.case===caseKey));
+  el('ignite').disabled=lab.ignitedAt!==null;
+  el('pause').disabled=el('step').disabled=lab.ignitedAt===null || lab.finished;
+  el('ignition-state').textContent=lab.ignitedAt===null?'点火源待触发':lab.sparked?'点火源正在输入能量':'点火源已关闭';
+  el('badge').textContent=lab.ignitedAt===null?'中心点火位置':lab.sparked?'单点火花':lab.finished && !lab.propagated?'未自持传播':lab.propagated?'火花已关 · 前沿外扩':'火花已关';
+  el('badge').dataset.state=lab.sparked?'on':lab.propagated?'spread':'';
+  el('elapsed').textContent=lab.elapsed.toFixed(1);
+  el('reactive').textContent=lab.events.length-(lab.times.spark??0);
+  el('water-count').textContent=lab.waterMade;
+  el('outer-count').textContent=lab.outerWater;
+  const {head,copy}=status();
+  if(head+copy!==lastMarkup) {
+    const strong=document.createElement('strong');
+    strong.textContent=head+'　';
+    el('status').replaceChildren(strong,document.createTextNode(copy));
+    lastMarkup=head+copy;
+  }
+  el('discussion').textContent=caseKey==='normal' && lab.ignitedAt===null
+    ? '先验证火三角。去掉任一反应物再点火，观察是否生成水。恢复两种反应物，作四组工况对比。'
+    : lab.propagated?'火花已关，为什么远离点火点的分子还能继续发生反应？':'与基准工况比较，限制反应继续的是碰撞能量、燃料数量，还是氧化剂数量？';
+  syncDetail();
+}
+
+function syncDetail() {
+  for(const key of autoplayOrder) el(key).disabled=!view.latest[key];
+  const inspection=inspections[view.inspection];
+  const caseReplay=el('case-replay');
+  caseReplay.hidden=!inspection;
+  caseReplay.disabled=!lab.observations[view.inspection];
+  caseReplay.setAttribute('aria-pressed',String(Boolean(inspection && view.event?.kind===view.inspection)));
+  if(inspection) caseReplay.textContent=inspection.marker;
+  el('replay').disabled=el('replay-step').disabled=!view.event;
+  const event=view.event;
+  const sample=inspections[event?.kind];
+  const stage=event?currentStep():-1;
+  const steps=el('reaction-steps').children;
+  const labels=event?dossier[event.kind].steps??collisionSteps:inspection?.steps??collisionSteps;
+  for(let i=0;i<steps.length;i++) {
+    steps[i].textContent=labels[i];
+    steps[i].setAttribute('aria-current',i===stage?'step':'false');
+  }
+  el('event-number').textContent=sample?`碰撞记录 · ${sample.title}`:event?`第 ${event.number} 次事件 · ${dossier[event.kind].title}`:inspection?.title??'等待单点点火';
+  el('equation').textContent=sample?.equation??(event?event.kind==='spark'?'H₂ + 点火能 → 2H·':`${event.before.map(p=>gas[p.kind].label).join(' + ')} → ${event.after.map(p=>gas[p.kind].label).join(' + ')}`:inspection?.equation??'观察 H–H 键与 O=O 键');
+  el('energy-label').textContent=event?.kind==='cold'?`碰撞能量 / 门槛 ${Math.floor(1000*event.energy/event.threshold)/10}%`:sample?.outcome??(event?event.kind==='spark'?'火花供能':event.heat>0?'放热步骤':'吸能步骤':'');
+  const preview=inspection&&lab.finished?'观察期内没有捕捉到适合回放的碰撞。下方计数来自当前工况。':inspection?.preview;
+  el('step-caption').textContent=event?dossier[event.kind].notes[stage]:preview??'从点火后的 H₂ 解离开始，接着看 O₂ 参与链分支，再看成水放热。';
+  const evidence=el('collision-evidence');
+  evidence.hidden=!inspection;
+  if(inspection) {
+    const oh=(lab.times.branch??0)+(lab.times.renew??0);
+    const data={cold:`H·–O₂ 碰撞 ${lab.branchContacts} 次 · 低于链分支门槛 ${lab.subThresholdContacts} 次`,
+      rich:`H·–H₂ 碰撞 ${lab.fuelContacts} 次 · H·–O₂ 碰撞 ${lab.branchContacts} 次 · 累计生成 ·OH ${oh} 个`,
+      lean:`累计生成 ·OH ${oh} 个 · 成水反应 ${lab.waterMade} 次`};
+    evidence.textContent=data[view.inspection];
+  }
+  for(const key of autoplayOrder) el(key).setAttribute('aria-pressed',String(event?.kind===key));
+}
+
+const localShape={
+  1:[[0,0,0]],
+  2:[[-.54,0,-.11],[.54,0,.11]],
+};
+
+function shape(kind) {
+  if(kind==='H2O') return [[0,.23,0],[-.61,-.47,.18],[.61,-.47,.18]];
+  if(kind==='HO2') return [[-.65,.22,0],[.38,.22,.02],[.86,-.46,.16]];
+  return localShape[gas[kind].elements.length];
+}
+
+function circle(context,x,y,r,fill) {
+  context.fillStyle=fill;
+  context.beginPath(); context.arc(x,y,r,0,tau); context.fill();
+}
+
+function line(context,x,y,otherX,otherY,width,color) {
+  context.lineWidth=width;
+  context.strokeStyle=color;
+  context.lineCap='round';
+  context.beginPath(); context.moveTo(x,y); context.lineTo(otherX,otherY); context.stroke();
+}
+
+function ring(context,x,y,r,width,color) {
+  context.lineWidth=width;
+  context.strokeStyle=color;
+  context.beginPath(); context.arc(x,y,r,0,tau); context.stroke();
+}
+
+function glow(context,x,y,r,color) {
+  const brush=context.createRadialGradient(x,y,0,x,y,r);
+  brush.addColorStop(0,color);
+  brush.addColorStop(1,'rgba(255,152,51,0)');
+  circle(context,x,y,r,brush);
+}
+
+function drawVessel() {
+  const s=vessel.width/chamber.width;
+  const bg=vctx.createLinearGradient(0,0,0,vessel.height);
+  bg.addColorStop(0,'#111f32');bg.addColorStop(1,'#090f1a');
+  vctx.fillStyle=bg;vctx.fillRect(0,0,vessel.width,vessel.height);
+  vctx.globalCompositeOperation='screen';
+  for(let i=0;i<lab.events.length;i++) {
+    const event=lab.events[i],age=lab.t-event.time;
+    if(age>3.2 || event.heat<=0) continue;
+    const strength=Math.min(1,event.heat/155)*Math.max(0,1-age/3.2);
+    const x=event.x*s,y=event.y*s;
+    glow(vctx,x,y,s*(1.8+age*1.3),`rgba(255,153,57,${.54*strength})`);
+    if(age<.27 && strength>.3) ring(vctx,x,y,s*(.55+age*5),1.35,`rgba(255,213,116,${strength*.9})`);
+  }
+  vctx.globalCompositeOperation='source-over';
+  if(view.edgeSegments.length) {
+    vctx.beginPath();
+    for(const [a,b] of view.edgeSegments) {
+      vctx.moveTo(a[0]*s,a[1]*s);
+      vctx.lineTo(b[0]*s,b[1]*s);
+    }
+    vctx.strokeStyle='#ffbe788c';vctx.lineWidth=2.0;vctx.stroke();
+  }
+  const [cx,cy]=[center.x*s,center.y*s];
+  vctx.setLineDash([4,6]);
+  ring(vctx,cx,cy,chamber.sparkRadius*s,1.15,lab.sparked?'#ffc57a':'#5b718454');
+  vctx.setLineDash([]);
+  for(const p of lab.particles) {
+    const cos=Math.cos(p.angle),sin=Math.sin(p.angle), scale=s*.8;
+    const projection=shape(p.kind).map(([x,y])=>[p.x*s+(x*cos-y*sin)*scale,p.y*s+(x*sin+y*cos)*scale]);
+    const product=p.kind==='H2O', radical=gas[p.kind].radical;
+    if(radical) ring(vctx,p.x*s,p.y*s,s*.70,.9,'#b297ffc4');
+    for(const [a,b] of gas[p.kind].bonds) line(vctx,...projection[a],...projection[b],1.45,product?'#58bfd0':'#8396b5');
+    p.atoms.forEach((atom,i)=>circle(vctx,...projection[i],atom.element==='H'?2.55:3.50,product?(atom.element==='H'?'#c2f5fb':'#70dbea'):atom.element==='H'?'#e5eefc':'#f08e84'));
+  }
+  for(const transfer of lab.transfers) {
+    const age=lab.t-transfer.time;
+    if(age>.42) continue;
+    const x=transfer.x*s,y=transfer.y*s,alpha=(.42-age)/.42;
+    const speed=Math.max(1,Math.hypot(transfer.u,transfer.v)),u=10*transfer.u/speed,v=10*transfer.v/speed;
+    line(vctx,x,y,x+u,y+v,1.4,`rgba(255,185,80,${alpha})`);
+  }
+  if(lab.sparked) {
+    const flicker=Math.sin(lab.elapsed*78);
+    glow(vctx,cx,cy,s*(3.0+.45*flicker),'rgba(255,184,79,.70)');
+    circle(vctx,cx,cy,5+.9*flicker,'#fff4bf');
+    line(vctx,cx-8,cy,cx+8,cy,1.3,'#fff4bf');
+    line(vctx,cx,cy-8,cx,cy+8,1.3,'#fff4bf');
+  } else {
+    line(vctx,cx-5,cy,cx+5,cy,1.2,'#d2ddec96');
+    line(vctx,cx,cy-5,cx,cy+5,1.2,'#d2ddec96');
+  }
+  if(view.event && (view.running || view.manual)) {
+    const x=view.event.x*s,y=view.event.y*s;
+    ring(vctx,x,y,s*1.65,1.55,'#a6eaff');
+    const right=x<vessel.width-180;
+    const labelX=right?x+32:x-137;
+    const labelY=Math.max(58,y-20);
+    line(vctx,x+(right?12:-12),y-8,right?labelX:labelX+99,labelY-4,1.2,'#a6eaff');
+    vctx.fillStyle='#9fe0ff';vctx.font='15px Microsoft YaHei, sans-serif';
+    vctx.fillText(inspections[view.event.kind]?.marker??(view.event.kind==='spark'?'H₂ 断键特写':view.event.heat>0?'成水放热特写':'O₂ 断键特写'),labelX,labelY);
+  }
+}
+
+function cluster(parts,distance,oxygenStretch=1) {
+  const positions=new Map(),bonds=new Map();
+  parts.forEach((part,index)=>{
+    const axis=parts.length>1?(index===0?-1:1):0;
+    part.atoms.forEach((atom,i)=>{
+      const [x,y,z]=shape(part.kind)[i];
+      positions.set(atom.id,{element:atom.element,x:axis*distance+x*57*(part.kind==='O2'?oxygenStretch:1),y:axis*8+y*57,z:z*57+axis*7});
+    });
+    for(const [i,j] of gas[part.kind].bonds) {
+      const a=part.atoms[i].id,b=part.atoms[j].id;
+      bonds.set(`${Math.min(a,b)}:${Math.max(a,b)}`,[a,b]);
+    }
+  });
+  return {positions,bonds};
+}
+
+function detailBond(p,q,color,double=false) {
+  if(double) {
+    const r=Math.max(1,Math.hypot(q.x-p.x,q.y-p.y));
+    const dx=3.5*(q.y-p.y)/r,dy=3.5*(p.x-q.x)/r;
+    line(fctx,p.x+dx,p.y+dy,q.x+dx,q.y+dy,4.3,color);
+    line(fctx,p.x-dx,p.y-dy,q.x-dx,q.y-dy,4.3,color);
+  } else {
+    line(fctx,p.x,p.y,q.x,q.y,9,color);
+    line(fctx,p.x,p.y-2,q.x,q.y-2,2,'#ffffff6b');
+  }
+}
+
+function project(point) {
+  const u=Math.cos(view.yaw),v=Math.sin(view.yaw);
+  const x=point.x*u+point.z*v,z=point.z*u-point.x*v;
+  const perspective=1+z/410;
+  return {...point,x:field.width/2+x*perspective,y:field.height*.47+(point.y+.20*z)*perspective,z,perspective};
+}
+
+function sphere(point) {
+  const {x,y,perspective,element}=point;
+  const atomRadius=(element==='H'?14.6:22)*perspective;
+  const surface=fctx.createRadialGradient(x-atomRadius*.31,y-atomRadius*.39,1,x,y,atomRadius);
+  surface.addColorStop(0,element==='H'?'#fff':'#ffd0b2');
+  surface.addColorStop(.50,element==='H'?'#d7e9ff':'#f47a64');
+  surface.addColorStop(1,element==='H'?'#7791b7':'#923849');
+  circle(fctx,x,y,atomRadius,surface);
+  fctx.font=`700 ${element==='H'?16:19}px Microsoft YaHei, sans-serif`;
+  fctx.fillStyle='#142536';fctx.textAlign='center';fctx.textBaseline='middle';
+  fctx.fillText(element,x,y+1);
+}
+
+function ramp(x) {const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t);}
+
+function drawDetail() {
+  const bg=fctx.createRadialGradient(field.width*.5,field.height*.42,23,field.width*.5,field.height*.42,field.width*.58);
+  bg.addColorStop(0,'#273c54'); bg.addColorStop(1,'#08111c');
+  fctx.fillStyle=bg;fctx.fillRect(0,0,field.width,field.height);
+  if(!view.event) {
+    const inspection=inspections[view.inspection];
+    let atomId=0;
+    const parts=(inspection?.pair??['H2','O2']).map(kind=>({kind,atoms:gas[kind].elements.map(element=>({id:++atomId,element}))}));
+    const {positions,bonds}=cluster(parts,93);
+    const points=new Map([...positions].map(([id,p])=>[id,project(p)]));
+    for(const [a,b] of bonds.values()) detailBond(points.get(a),points.get(b),'#a9c7df',points.get(a).element==='O'&&points.get(b).element==='O');
+    for(const point of [...points.values()].sort((a,b)=>a.z-b.z)) sphere(point);
+    fctx.font='16px Microsoft YaHei';fctx.fillStyle='#bdd4ec';fctx.fillText(inspection?.title??'先看点火点附近的 H₂ 解离',field.width/2,field.height*.78);
+    return;
+  }
+  const t=view.t;
+  const sample=inspections[view.event.kind];
+  const oxygenStretch=view.event.kind==='cold'?1+.24*Math.max(0,1-Math.abs(t-.43)/.21):1;
+  const before=cluster(view.event.before,112-89*ramp(t/.25),oxygenStretch);
+  const after=cluster(view.event.after,25+87*ramp((t-.73)/.27));
+  const motion=ramp((t-.28)/.48);
+  const points=new Map();
+  for(const [id,p] of before.positions) {
+    const q=after.positions.get(id);
+    const stretch=view.event.kind==='spark'?1+.42*ramp((t-.06)/.28):1;
+    const startX=p.x*stretch;
+    points.set(id,project({element:p.element,x:startX+(q.x-startX)*motion,y:p.y+(q.y-p.y)*motion,z:p.z+(q.z-p.z)*motion}));
+  }
+  if(view.event.kind==='spark' && t<.57) glow(fctx,field.width/2,field.height*.47,87,`rgba(255,190,75,${.24+.15*Math.sin(t*Math.PI/.57)})`);
+  if(t>.75 && view.event.heat>0) glow(fctx,field.width/2,field.height*.47,80+125*(t-.75),`rgba(255,186,65,${.44*(1-(t-.75)/.33)})`);
+  const bondKeys=new Set([...before.bonds.keys(),...after.bonds.keys()]);
+  for(const key of bondKeys) {
+    const old=before.bonds.has(key),fresh=after.bonds.has(key);
+    const alpha=old?(fresh?1:1-ramp((t-.34)/.17)):ramp((t-.51)/.18);
+    if(alpha<=.02) continue;
+    const [a,b]=before.bonds.get(key)??after.bonds.get(key);
+    const p=points.get(a),q=points.get(b);
+    fctx.globalAlpha=alpha;
+    detailBond(p,q,old && !fresh?'#fabb70':!old?'#86e5dc':'#b3c8e4',old && p.element==='O' && q.element==='O');
+    fctx.globalAlpha=1;
+  }
+  for(const point of [...points.values()].sort((a,b)=>a.z-b.z)) sphere(point);
+  fctx.font='17px Microsoft YaHei, sans-serif';fctx.textAlign='center';fctx.fillStyle='#d4e6f9';
+  const labels=t<.34?view.event.before:view.event.after;
+  if(t<.18 || t>.72) fctx.fillText(labels.map(p=>gas[p.kind].label).join('  +  '),field.width/2,field.height*.81);
+  if(t>.77) {
+    fctx.font='15px Microsoft YaHei';fctx.fillStyle=view.event.heat>0?'#ffce82':'#a4dffe';
+    fctx.fillText(sample?.outcome??(view.event.kind==='spark'?'火花供能 → 自由基生成':view.event.heat>0?'化学能 → 产物运动能':'碰撞需要能量'),field.width/2,field.height*.91);
+  }
+}
+
+function draw() {drawVessel();drawDetail();}
+
+function frame(time) {
+  const wallTime=Math.min(.05,(time-(lastTime||time))/1000);
+  lastTime=time;
+  let dirty=playing;
+  if(playing) {
+    accumulated+=wallTime*+el('speed').value;
+    while(accumulated>=chamber.step && !lab.finished) {
+      lab.step();
+      accumulated-=chamber.step;
+    }
+    if(lab.finished) setPlaying(false);
+    collectReadings();
+  }
+  if(playing || lab.finished) discoverEvents();
+  if(view.running && (playing || lab.finished || view.manual)) {
+    dirty=true;
+    view.t=Math.min(1,view.t+wallTime/3.3);
+    if(view.t===1) view.running=false;
+  }
+  if(time-uiTime>90) {syncUI();uiTime=time;}
+  if(dirty) draw();
+  requestAnimationFrame(frame);
+}
+
+function propagationEnvelope(dataset) {
+  const profiles=[];
+  const logPhi=dataset.phi.map(Math.log);
+  let low=Infinity,high=-Infinity;
+  for(const [j,t] of dataset.T.entries()) {
+    const counts=dataset.grid.map(row=>row[j]);
+    const hits=counts.flatMap((count,i)=>count*2>dataset.seeds?[i]:[]);
+    if(!hits.length) continue;
+    const left=hits[0],right=hits.at(-1);
+    const edge=(a,b)=>{
+      if(b<0 || b>=logPhi.length) return logPhi[a];
+      return logPhi[b]+(logPhi[a]-logPhi[b])*(dataset.seeds/2-counts[b])/(counts[a]-counts[b]);
+    };
+    low=Math.min(low,edge(left,left-1));
+    high=Math.max(high,edge(right,right+1));
+    if(profiles.length===0 && j>0) profiles.push({t:(dataset.T[j-1]+t)/2,low:(low+high)/2,high:(low+high)/2});
+    profiles.push({t,low,high});
+  }
+  return profiles;
+}
+
+function classify(t,phi,mixture=true) {
+  if(!mixture) return '反应物缺失';
+  if(t<envelope[0].t) return '低温极限以下';
+  const above=envelope.findIndex(row=>row.t>=t);
+  const next=above<0?envelope.at(-1):envelope[above];
+  const last=(above>0?envelope[above-1]:next);
+  const weight=last===next?0:(t-last.t)/(next.t-last.t);
+  const at=Math.log(phi);
+  if(at<last.low+(next.low-last.low)*weight) return '稀燃极限以下';
+  if(at>last.high+(next.high-last.high)*weight) return '浓燃极限以上';
+  return '可传播区';
+}
+
+function chartFrame(context, xRange, yRange, xTicks, yTicks, xLabel, yLabel, backdrop) {
+  const {width,height}=context.canvas;
+  const box={left:54,right:width-22,top:27,bottom:height-49};
+  const x=value=>box.left+(value-xRange[0])/(xRange[1]-xRange[0])*(box.right-box.left);
+  const y=value=>box.bottom-(value-yRange[0])/(yRange[1]-yRange[0])*(box.bottom-box.top);
+  context.clearRect(0,0,width,height);
+  if(backdrop) backdrop(x,y,box);
+  context.font='15px Microsoft YaHei, sans-serif';
+  context.textBaseline='middle';
+  context.textAlign='right';
+  for(const value of yTicks) {
+    const dy=y(value);
+    line(context,box.left,dy,box.right,dy,1,'#40516b85');
+    context.fillStyle='#abbdcf';
+    context.fillText(value,box.left-7,dy);
+  }
+  line(context,box.left,box.top,box.left,box.bottom,1,'#74859d');
+  line(context,box.left,box.bottom,box.right,box.bottom,1,'#74859d');
+  context.textAlign='center';
+  for(const tick of xTicks) {
+    const value=typeof tick==='number'?tick:tick.at;
+    const label=typeof tick==='number'?tick:tick.label;
+    line(context,x(value),box.bottom,x(value),box.bottom+4,1,'#74859d');
+    context.fillStyle='#abbdcf';
+    context.fillText(label,x(value),box.bottom+13);
+  }
+  context.fillStyle='#c0cfe1';
+  context.fillText(xLabel,(box.left+box.right)/2,height-11);
+  context.textAlign='left';
+  context.fillText(yLabel,box.left,12);
+  return {x,y,box};
+}
+
+function curve(context, x, y, read, color) {
+  context.strokeStyle=color;
+  context.lineWidth=2.7;
+  context.beginPath();
+  readings.forEach((sample,index)=>{
+    const value=read(sample);
+    if(index===0) context.moveTo(x(sample.t),y(value));
+    else context.lineTo(x(sample.t),y(value));
+  });
+  context.stroke();
+  const last=readings.at(-1);
+  circle(context,x(last.t),y(read(last)),3.3,color);
+}
+
+function collectReadings() {
+  const time=Math.min(lab.elapsed,chamber.observationTime);
+  const previous=readings.at(-1);
+  if(previous && (time===previous.t || time-previous.t<.13 && !lab.finished)) return;
+  const sample=lab.diagnostics();
+  readings.push({t:time,temperature:sample.temperature,fractions:sample.fractions});
+  drawTimePlots();
+}
+
+function drawTimePlots() {
+  const last=readings.at(-1);
+  const xRange=[0,chamber.observationTime], ticks=[0,5,10,15,20];
+  const backdrop=(context)=>(x,y,box)=>{
+    context.fillStyle='#ffc06828';
+    context.fillRect(box.left,box.top,x(.48)-box.left,box.bottom-box.top);
+  };
+  const m=chartFrame(charts.mass,xRange,[0,100],ticks,[0,25,50,75,100],'演示时间 / s','质量分数 / %',backdrop(charts.mass));
+  for(const item of series) {
+    if(last.fractions) curve(charts.mass,m.x,m.y,entry=>100*entry.fractions[item.key],item.color);
+    const current=el(`mass-value-${item.key}`);
+    current.value=last.fractions?`${(last.fractions[item.key]*100).toFixed(1)}%`:'—';
+  }
+  const initial=lab.temperature;
+  const values=readings.map(sample=>sample.temperature??initial);
+  const min=Math.floor(Math.min(initial-75,...values)/100)*100;
+  const max=Math.ceil(Math.max(initial+75,...values)/100)*100;
+  const increment=Math.max(50,Math.ceil((max-min)/200)*50);
+  const tempTicks=[];
+  for(let temp=min;temp<=max;temp+=increment) tempTicks.push(temp);
+  const temp=chartFrame(charts.temperature,xRange,[min,max],ticks,tempTicks,'演示时间 / s','平均温度 / K',backdrop(charts.temperature));
+  charts.temperature.setLineDash([5,5]);
+  line(charts.temperature,temp.box.left,temp.y(initial),temp.box.right,temp.y(initial),1.4,'#9cb6d0');
+  charts.temperature.setLineDash([]);
+  if(last.temperature!==null) curve(charts.temperature,temp.x,temp.y,entry=>entry.temperature,'#ffcc71');
+  el('mean-temp').value=last.temperature===null?'—':`${Math.round(last.temperature)} K`;
+}
+
+function drawLimits() {
+  const context=charts.limits;
+  const xRange=[Math.log(sweep.phi[0]),Math.log(sweep.phi.at(-1))];
+  const yRange=[sweep.T[0],sweep.T.at(-1)];
+  const tip=envelope[0];
+  const xTicks=[.03,.1,.3,1,3,10,24].map(value=>({at:Math.log(value),label:value}));
+  const point=chartFrame(context,xRange,yRange,xTicks,[150,500,1000,1500],'当量比 φ（对数轴）','绝对初温 / K',(x,y,box)=>{
+    context.fillStyle='#47364963';
+    context.fillRect(box.left,box.top,box.right-box.left,box.bottom-box.top);
+    context.fillStyle='#213c5e';
+    context.fillRect(box.left,y(tip.t),box.right-box.left,box.bottom-y(tip.t));
+    context.beginPath();
+    context.moveTo(x(tip.low),y(tip.t));
+    for(const profile of envelope) context.lineTo(x(profile.low),y(profile.t));
+    for(const profile of [...envelope].reverse()) context.lineTo(x(profile.high),y(profile.t));
+    context.closePath();
+    context.fillStyle='#245449';context.fill();
+    context.lineWidth=2;context.strokeStyle='#86d3b6';context.stroke();
+    context.font='15px Microsoft YaHei, sans-serif';context.textAlign='center';context.textBaseline='middle';
+    for(const [phi,t,label,color] of [[.055,1200,'过稀区','#e8c7e1'],[.73,1260,'可传播区','#c5f0dc'],[14,1200,'过浓区','#ffcab0'],[.42,210,'低温区','#b9d9ff']]) {
+      context.fillStyle=color;context.fillText(label,x(Math.log(phi)),y(t));
+    }
+  });
+  const mixture=lab.fuel&&lab.oxygen;
+  el('zone-name').value=classify(lab.temperature,lab.phi,mixture);
+  el('operating-point').textContent=mixture?`当前工况　T₀ ${lab.temperature} K · φ ${lab.phi}`:'当前工况缺少反应物，无法以二元混合气当量比定位。';
+  if(!mixture) return;
+  const x=point.x(Math.log(lab.phi)), y=point.y(lab.temperature);
+  context.setLineDash([4,4]);
+  line(context,point.box.left,y,x,y,1.15,'#deedfcab');
+  line(context,x,y,x,point.box.bottom,1.15,'#deedfcab');
+  context.setLineDash([]);
+  ring(context,x,y,8,1.4,'#f2d186');
+  circle(context,x,y,4.6,'#fff8e7');
+}
+
+for(const item of series) {
+  const li=document.createElement('li'), swatch=document.createElement('i'), output=document.createElement('output');
+  swatch.style.setProperty('--series-color',item.color);
+  output.id=`mass-value-${item.key}`;
+  li.append(swatch,item.name,output);
+  el('mass-legend').append(li);
+}
+
+for(const button of document.querySelectorAll('[data-case]')) button.addEventListener('click',()=>startCase(button.dataset.case));
+for(const id of ['temperature','ratio','fuel','oxygen']) el(id).addEventListener('input',()=>{caseKey='';reset();});
+el('ignite').addEventListener('click',()=>{lab.spark();discoverEvents();setPlaying(true);syncUI();draw();});
+el('pause').addEventListener('click',()=>setPlaying(!playing));
+el('step').addEventListener('click',()=>{
+  setPlaying(false);
+  for(let i=0;i<13 && !lab.finished;i++) lab.step();
+  discoverEvents();collectReadings();syncUI();draw();
+});
+el('reset').addEventListener('click',()=>reset({temperature:lab.temperature,phi:lab.phi,fuel:lab.fuel,oxygen:lab.oxygen}));
+for(const key of autoplayOrder) el(key).addEventListener('click',()=>replay(view.latest[key]));
+el('case-replay').addEventListener('click',()=>replay(lab.observations[view.inspection]));
+el('replay').addEventListener('click',()=>replay(view.event));
+el('replay-step').addEventListener('click',()=>{
+  if(!view.event) return;
+  view.manual=true; view.running=false;
+  view.t=phaseStops.find(t=>t>view.t+.04)??phaseStops[0];
+  syncDetail();draw();
+});
+field.addEventListener('pointerdown',event=>{angleStart=event.clientX;field.setPointerCapture(event.pointerId);});
+field.addEventListener('pointermove',event=>{
+  if(angleStart===undefined) return;
+  view.yaw=Math.max(-1.14,Math.min(1.14,view.yaw+(event.clientX-angleStart)*.012));
+  angleStart=event.clientX;drawDetail();
+});
+field.addEventListener('lostpointercapture',()=>{angleStart=undefined;});
+
+const initial=location.hash.slice(1);
+startCase(Object.hasOwn(conditions,initial)?initial:'normal');
+requestAnimationFrame(frame);
+
+</script>
+<script id="course-return-context">
+(function () {
+  const destination = document.getElementById('course-back');
+  const from = location.hash.slice(1);
+  const launchedFrom = ["1.1.1","1.1.2","1.1.3","1.1.4","1.1.5","1.1.6","1.1.7","1.1.8","1.2.1","1.2.2","1.2.3","1.2.4","1.2.5","1.2.6","1.2.7","1.2.8","1.3.1","1.3.2","1.3.3","10.1.1","10.1.2","10.2.1","10.2.2","10.2.3","10.2.4","10.2.5","11.1.1","11.1.2","11.1.3","11.1.4","11.1.5","11.1.6","11.1.7","11.2.1","11.2.2","11.2.3","11.2.4","11.2.5","11.2.6","11.2.7","11.3.1","11.3.2","11.3.3","11.3.4","11.3.5","11.3.6","11.3.7","11.4.1","11.4.2","11.4.3","11.4.4","11.4.5","11.4.6","11.4.7","11.5.1","11.5.2","11.5.3","11.5.4","11.5.5","11.5.6","11.5.7","11.6.1","11.6.2","11.6.3","11.6.4","11.6.5","11.6.6","11.6.7","11.7.1","11.7.2","11.7.3","11.7.4","11.7.5","11.7.6","11.7.7","2.1.1","2.1.2","2.1.3","2.1.4","2.1.5","2.1.6","2.1.7","2.1.9","2.2.1","2.2.2","2.2.3","2.2.4","2.2.5","2.2.6","2.2.8","2.2.9","2.3.1","2.3.10","2.3.2","2.3.3","2.3.4","2.3.5","2.3.6","2.3.7","2.3.9","3.1.1","3.1.10","3.1.11","3.1.12","3.1.13","3.1.14","3.1.15","3.1.16","3.1.17","3.1.18","3.1.19","3.1.2","3.1.20","3.1.3","3.1.4","3.1.5","3.1.6","3.1.7","3.1.8","3.1.9","3.2.1","3.2.10","3.2.11","3.2.2","3.2.3","3.2.4","3.2.5","3.2.6","3.2.7","3.2.8","3.2.9","3.3.1","3.3.2","3.3.3","3.3.4","3.3.5","3.3.6","3.3.9","4.1.1","4.1.2","4.1.3","4.1.4","4.1.5","4.1.6","4.1.8","4.2.1","4.2.10","4.2.2","4.2.3","4.2.4","4.2.5","4.2.6","4.2.7","4.2.8","4.2.9","4.3.1","4.3.2","4.3.3","4.3.4","4.3.5","4.4.1","4.4.10","4.4.11","4.4.12","4.4.13","4.4.14","4.4.15","4.4.16","4.4.17","4.4.18","4.4.19","4.4.2","4.4.3","4.4.4","4.4.5","4.4.6","4.4.7","4.4.8","4.4.9","5.1.1","5.1.2","5.1.3","5.1.4","5.2.1","5.2.2","5.2.3","5.2.4","5.2.6","5.3.1","5.4.1","5.4.2","5.4.3","5.4.4","6.1.1","6.1.2","6.1.3","6.1.4","6.1.5","6.1.6","6.2.1","6.2.2","6.3.1","6.3.2","6.3.3","6.4.1","6.4.2","7.1.1","7.1.2","7.1.3","7.1.4","7.1.5","7.1.6","7.1.7","7.1.8","7.2.1","7.2.2","8.1.1","8.1.2","8.1.3","8.1.4","8.1.5","8.1.6","8.1.7","8.2.1","8.2.2","8.2.3","8.2.4","8.2.5","9.1.1","9.1.2","9.2.1","9.2.2","9.2.3","9.2.4","9.3.1","9.3.2","9.3.5","9.3.6","P1.1","P2.1","P2.2","P3.1","P3.2","P4.1","P4.2","P5.1","P5.2","P6.1","P6.2","P7.1","P7.2","P7.3","P7.4","P7.5","P7.6","P8.1","P8.2","P8.3","P8.4","P8.5","P8.6"].includes(from);
+  const prior = document.querySelector('#return, #return-link, .cover .return, .mast a, .masthead a, .crumb .standalone-nav, .top .standalone-nav');
+  function sync() {
+    if (launchedFrom) destination.href = '动力机械热动力学_交互知识图谱.html#' + from;
+    else if (prior && prior.getAttribute('href')?.startsWith('动力机械热动力学_交互知识图谱.html#')) destination.href = prior.getAttribute('href');
+  }
+  sync();
+  destination.addEventListener('focus',sync);
+  destination.addEventListener('click',sync);
+})();
+</script>
+<dialog id="course-qa-dialog" aria-label="图谱问答"><button class="qa-dialog-close" type="button" id="course-qa-close" aria-label="关闭图谱问答">关闭</button></dialog>
+<script id="course-qa-panel">
+(() => {
+  const trigger=document.getElementById('course-qa-entry');
+  const dialog=document.getElementById('course-qa-dialog');
+  if(!trigger||typeof dialog?.showModal!=='function') return;
+  const close=document.getElementById('course-qa-close');
+  let frame=null;
+  function currentPoint() {
+    const pattern=/^(?:P\d+\.\d+|\d+\.\d+\.\d+)$/i;
+    const address=location.hash.slice(1);
+    if(pattern.test(address)) return address;
+    const back=document.getElementById('course-back')?.getAttribute('href')||'';
+    const fallback=back.split('#')[1];
+    if(pattern.test(fallback||'')) return fallback;
+    const panel=document.getElementById('reading-panel');
+    const label=panel&&!panel.hidden?panel.querySelector('.kicker')?.textContent?.split(' · ')[0]:'';
+    return pattern.test(label||'')?label:'';
+  }
+  trigger.addEventListener('click',e=>{
+    if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey) return;
+    e.preventDefault();
+    const point=currentPoint();
+    if(!frame) {
+      frame=document.createElement('iframe');
+      frame.title='动力机械热动力学图谱问答';
+      frame.src=trigger.getAttribute('href')+(point?'?point='+encodeURIComponent(point):'');
+      dialog.append(frame);
+    } else frame.contentWindow?.postMessage({type:'course:qa-context',id:point},'*');
+    if(!dialog.open) dialog.showModal();
+  });
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>trigger.focus());
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog) return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();
+  });
+  window.addEventListener('message',e=>{
+    if(dialog.open&&frame&&e.source===frame.contentWindow&&e.data?.type==='course:qa-close') dialog.close();
+  });
+})();
+</script>
+
+</body>
+</html>
